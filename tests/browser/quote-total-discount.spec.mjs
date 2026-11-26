@@ -19,7 +19,7 @@ test('editable note dropdown and total-only reduction',async ({page})=>{
   await expect(page.locator('.loan-note > b')).toContainText('159,800,000');
   await expect(page.locator('#loan-down-payment')).toHaveValue('28,200,000');
   await expect(page.locator('.payment-card.loan .fee-breakdown')).toContainText('4,500,000');
-  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026112601')).currentQuoteImageData());
+  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026112602')).currentQuoteImageData());
   expect(data.paymentTotal).toContain('37,025,000');
   expect(data.paymentRows.some(row=>row.note===note && row.value.includes('1,000,000'))).toBe(true);
   const downloading=page.waitForEvent('download');
@@ -39,6 +39,34 @@ test('editable note dropdown and total-only reduction',async ({page})=>{
     await expect(page.locator('#download-quote-image')).toBeDisabled();
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('typing beyond 10000, formatting on blur and editing again',async ({page})=>{
+  await page.goto('quote.html');
+  const field=page.locator('#total-discount');
+  await field.click();
+  for (const digit of '1000000') {
+    await field.pressSequentially(digit);
+    await expect(page.locator('#total-discount-error')).toBeEmpty();
+    await expect(field).toHaveAttribute('aria-invalid','false');
+  }
+  await expect(field).toHaveValue('1000000');
+  await field.press('Tab');
+  await expect(field).toHaveValue('1,000,000');
+  await field.click();
+  await expect(field).toHaveValue('1000000');
+  await field.press('ArrowRight');
+  await field.pressSequentially('0');
+  await expect(field).toHaveValue('10000000');
+  await expect(page.locator('#total-discount-error')).toBeEmpty();
+  await field.press('Backspace');
+  await field.press('Tab');
+  await expect(field).toHaveValue('1,000,000');
+  await page.getByRole('tab',{name:'Trả góp',exact:true}).click();
+  await expect(page.locator('.payment-card.loan')).toBeVisible();
+  await expect(page.locator('.payment-card.loan>h3')).toContainText('37,025,000');
+  const gap=await page.evaluate(()=>document.querySelector('#add-total-discount-note').getBoundingClientRect().top-document.querySelector('#new-total-discount-note').getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(10);
 });
 
 test('note without discount, Vietnamese money and long PNG notes',async ({page})=>{

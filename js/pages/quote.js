@@ -380,7 +380,7 @@ Promise.all([loadCars(),loadPromotions()]).then(([cars,promotions]) => {
     </form><aside class="quote-results" id="quote-results"></aside></section>`;
 
   const form = document.querySelector("#quote-form");
-  form.insertAdjacentHTML('beforeend',`<fieldset><legend>Ghi chú & giảm trên tổng</legend><label><span>Ghi chú</span><select id="total-discount-note"><option value="Giảm trên tổng thanh toán">Giảm trên tổng thanh toán</option></select></label><label><span>Thêm ghi chú mới</span><input id="new-total-discount-note" type="text" maxlength="80" placeholder="Nhập nội dung ghi chú"></label><button type="button" id="add-total-discount-note" class="blue-button">Thêm vào danh sách</button><small id="total-note-status" role="status"></small><label><span>Số tiền giảm trên tổng</span><div class="money-input"><input id="total-discount" type="text" inputmode="numeric" placeholder="0" aria-describedby="total-discount-error"><i>₫</i></div><small id="total-discount-error" class="field-validation" role="status"></small></label><p class="promotion-help">Trừ vào tổng trả thẳng hoặc thanh toán ban đầu khi trả góp. Không đổi giá xe, bảo hiểm hay dư nợ vay. Ghi chú mới chỉ lưu trong phiên trang đang mở.</p></fieldset>`);
+  form.insertAdjacentHTML('beforeend',`<fieldset id="quote-note-fields"><legend>Ghi chú & giảm trên tổng</legend><label><span>Ghi chú</span><select id="total-discount-note"><option value="Giảm trên tổng thanh toán">Giảm trên tổng thanh toán</option></select></label><label><span>Thêm ghi chú mới</span><input id="new-total-discount-note" type="text" maxlength="80" placeholder="Nhập nội dung ghi chú"></label><button type="button" id="add-total-discount-note" class="blue-button">Thêm vào danh sách</button><small id="total-note-status" role="status"></small><label><span>Số tiền giảm trên tổng</span><div class="money-input"><input id="total-discount" type="text" inputmode="numeric" placeholder="0" aria-describedby="total-discount-error"><i>₫</i></div><small id="total-discount-error" class="field-validation" role="status"></small></label><p class="promotion-help">Trừ vào tổng trả thẳng hoặc thanh toán ban đầu khi trả góp. Không đổi giá xe, bảo hiểm hay dư nợ vay. Ghi chú mới chỉ lưu trong phiên trang đang mở.</p></fieldset>`);
   const totalDiscountInput=document.querySelector('#total-discount');
   const totalNoteSelect=document.querySelector('#total-discount-note');
   document.querySelector('#new-total-discount-note').addEventListener('keydown',event=>{
@@ -401,7 +401,16 @@ Promise.all([loadCars(),loadPromotions()]).then(([cars,promotions]) => {
       totalDiscountInput.value=String(parsed.value);formatMoneyInput(totalDiscountInput);
     }
   };
-  totalDiscountInput.addEventListener('input',()=>{if (!totalDiscountInput.value.includes('.')) formatTotalDiscount();});
+  // Do not insert grouping commas while editing: the next digit would turn
+  // "1,000" into the invalid partial string "1,0000".
+  totalDiscountInput.addEventListener('focus',()=>{
+    const parsed=applyTotalDiscount(totalDiscountInput.value,Number.MAX_SAFE_INTEGER);
+    if (totalDiscountInput.value.trim() && !parsed.error) {
+      const raw=totalDiscountInput.value;
+      totalDiscountInput.value=raw.replace(/[.,]/g,'');
+      totalDiscountInput.select();
+    }
+  });
   totalDiscountInput.addEventListener('blur',formatTotalDiscount);
   const carSelect = document.querySelector("#car-select");
   const versionSelect = document.querySelector("#version-select");
