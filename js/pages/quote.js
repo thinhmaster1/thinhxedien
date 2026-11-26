@@ -1,6 +1,6 @@
 import { esc, fail, formatMoneyInput, loadCars, loadPromotions, money, moneyInputValue } from "../core.js?v=2026091903";
 import { applySeo, mountSiteShell } from "../components.js?v=2026100501";
-import { applyTotalDiscount, downPaymentForLoanPercentage, manualDiscountLimit, percentagePromotionDiscount, physicalInsuranceQuote, rollingCostsTotal, tieredPromotionRate, validateManualDiscount, vehiclePriceBeforePromotions } from "../quote-calculator.js?v=2026111803";
+import { applyTotalDiscount, downPaymentForLoanPercentage, manualDiscountLimit, percentagePromotionDiscount, physicalInsuranceQuote, rollingCostsTotal, tieredPromotionRate, validateManualDiscount, vehiclePriceBeforePromotions } from "../quote-calculator.js?v=2026112601";
 
 applySeo({ title: "Lập báo giá VinFast | Thịnh Xe Điện", canonical: "https://thinhmaster1.github.io/thinhxedien/quote.html" });
 let robotsMeta = document.head.querySelector('meta[name="robots"]');
@@ -85,7 +85,16 @@ function roundedRect(context, x, y, width, height, radius) {
 }
 
 function wrappedLines(context, text, maxWidth) {
-  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean).flatMap(word => {
+    const chunks=[];
+    let chunk='';
+    for (const character of word) {
+      if (chunk && context.measureText(chunk+character).width>maxWidth) { chunks.push(chunk);chunk=''; }
+      chunk+=character;
+    }
+    if (chunk) chunks.push(chunk);
+    return chunks;
+  });
   if (!words.length) return [];
   const lines = [];
   let line = words.shift();
@@ -386,7 +395,14 @@ Promise.all([loadCars(),loadPromotions()]).then(([cars,promotions]) => {
     document.querySelector('#total-note-status').textContent='Đã chọn ghi chú mới.';
     calculate();
   });
-  totalDiscountInput.addEventListener('input',()=>{if (/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(totalDiscountInput.value)) formatMoneyInput(totalDiscountInput);});
+  const formatTotalDiscount=()=>{
+    const parsed=applyTotalDiscount(totalDiscountInput.value,Number.MAX_SAFE_INTEGER);
+    if (totalDiscountInput.value.trim() && !parsed.error) {
+      totalDiscountInput.value=String(parsed.value);formatMoneyInput(totalDiscountInput);
+    }
+  };
+  totalDiscountInput.addEventListener('input',()=>{if (!totalDiscountInput.value.includes('.')) formatTotalDiscount();});
+  totalDiscountInput.addEventListener('blur',formatTotalDiscount);
   const carSelect = document.querySelector("#car-select");
   const versionSelect = document.querySelector("#version-select");
   const colorSelect = document.querySelector("#color-select");
@@ -483,7 +499,9 @@ Promise.all([loadCars(),loadPromotions()]).then(([cars,promotions]) => {
     totalDiscountInput.setCustomValidity(activeAdjustment.error);
     totalDiscountInput.setAttribute('aria-invalid',String(Boolean(activeAdjustment.error)));
     document.querySelector('#total-discount-error').textContent=activeAdjustment.error;
-    const totalDiscountRows=(adjustment,before)=>adjustment.value || totalNoteSelect.selectedIndex>0 ? `${feeSubtotal('Tổng trước giảm',before)}${feeRow('Giảm trên tổng thanh toán',-adjustment.value,totalNoteSelect.value)}` : '';
+    const totalDiscountRows=(adjustment,before)=>adjustment.value
+      ? `${feeSubtotal('Tổng trước giảm',before)}${feeRow('Giảm trên tổng thanh toán',-adjustment.value,totalNoteSelect.value)}`
+      : totalNoteSelect.selectedIndex>0 ? `<div class="quote-note-row"><span>Ghi chú<small>${esc(totalNoteSelect.value)}</small></span></div>` : '';
     const downPaymentPercentageText = formatPercentage(downPaymentPercentage);
     const loanPercentageText = formatPercentage(loanPercentage);
     downPaymentNote.textContent = `Trả trước ${downPaymentPercentageText}% · khoản vay dự kiến ${loanPercentageText}% giá trị xe.`;

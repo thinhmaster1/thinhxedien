@@ -40,6 +40,8 @@ Phí biển, TNDS, đường bộ ở FEES của js/pages/quote.js. VF Wild vẫ
 
 Dropdown ghi chú có thể thêm lựa chọn mới (tối đa 80 ký tự, chỉ trong phiên trang hiện tại). Khoản giảm riêng này áp dụng sau cùng: trả thẳng trừ khỏi giá xe + lăn bánh; trả góp trừ khỏi trả trước + lăn bánh. Không thay đổi giá xe sau ưu đãi, cơ sở bảo hiểm, trả trước theo giá xe hoặc dư nợ vay. PNG lấy đúng dòng giảm, ghi chú và tổng của phương thức đang chọn. Khoản âm/sai định dạng/vượt tổng phương thức đang chọn bị báo lỗi, không áp dụng và khóa xuất ảnh; đổi phương thức tính và kiểm tra lại.
 
+Sửa 26/11/2026: ghi chú không có khoản giảm chỉ hiện nội dung, không hiện -0đ hoặc tổng trước giảm. Số tiền giảm trên tổng nhận chữ số liền, nhóm hàng nghìn bằng dấu chấm hoặc dấu phẩy nhất quán; không nhận số lẻ hay trộn dấu. Dấu chấm được giữ trong khi nhập để không làm hỏng thao tác gõ, chuẩn hóa khi rời ô. Ghi chú dài không có khoảng trắng được ngắt dòng cả trên giao diện và PNG.
+
 Vay nhanh 75/80/85% giá xe sau ưu đãi; mặc định 85%. Trả trước = giá xe × (100 - tỷ lệ vay)/100, làm tròn đồng. Nhập thủ công được giới hạn từ 0 đến toàn bộ giá xe.
 
 Dư nợ = giá xe - trả trước. Thanh toán ban đầu = trả trước + lăn bánh phương án vay. Lăn bánh không được cộng vào khoản vay. Dư nợ 0 không mở tính lãi.

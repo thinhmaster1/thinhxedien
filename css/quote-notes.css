@@ -1,0 +1,4 @@
+/* Notes may contain long identifiers without spaces: wrap instead of clipping. */
+.quote-results :is(.fee-breakdown,.vehicle-cost) >div >span { min-width:0; overflow-wrap:anywhere; }
+.quote-results :is(.fee-breakdown,.vehicle-cost) small { overflow-wrap:anywhere; white-space:normal; max-width:100%; }
+.quote-results .fee-breakdown .quote-note-row >span { width:100%; max-width:100%; }

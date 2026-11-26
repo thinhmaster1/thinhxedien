@@ -58,8 +58,8 @@ export function rollingCostsTotal(registrationCosts, physicalInsurance = 0) {
 
 export function applyTotalDiscount(input, total) {
   const raw=String(input ?? '').trim();
-  if (raw && !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)) return {value:0,total,error:'Giảm trên tổng phải là số nguyên không âm.'};
-  const value=raw ? Number(raw.replaceAll(',','')) : 0;
+  if (raw && !/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d{3})+)$/.test(raw)) return {value:0,total,error:'Giảm trên tổng phải là số nguyên không âm; có thể dùng dấu chấm hoặc dấu phẩy phân cách hàng nghìn.'};
+  const value=raw ? Number(raw.replace(/[.,]/g,'')) : 0;
   if (!Number.isSafeInteger(value) || value>total) return {value:0,total,error:'Khoản giảm không được vượt tổng thanh toán của phương án đang chọn.'};
   return {value,total:total-value,error:''};
 }
