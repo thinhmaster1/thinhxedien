@@ -1,8 +1,8 @@
 import { applySeo, mountSiteShell } from '../components.js?v=2026100501';
 import { formatMoneyInput, money } from '../core.js?v=2026091903';
 import { calculateDecliningBalanceSchedule } from '../loan-calculator.js?v=2026101701';
-import { createLoanImages } from '../loan-image.js?v=2026101704';
-import { createLoanScheduleImages } from '../loan-schedule-image.js?v=2026101704';
+import { createLoanImages } from '../loan-image.js?v=2026120101';
+import { createLoanScheduleImages } from '../loan-schedule-image.js?v=2026120101';
 
 applySeo({ title:'Tính lãi vay dư nợ giảm dần | Thịnh Xe Điện', canonical:'https://thinhmaster1.github.io/thinhxedien/loan.html' });
 mountSiteShell();

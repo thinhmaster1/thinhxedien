@@ -11,7 +11,9 @@ test('editable note dropdown and total-only reduction',async ({page})=>{
   await expect(page.locator('.vehicle-cost .subtotal b')).toContainText('188,000,000');
   await expect(page.locator('.payment-card.cash > h3')).toContainText('192,325,000');
   await expect(page.locator('.payment-card.cash .fee-breakdown')).toContainText(note);
-  await expect(page.locator('#quote-results img')).toHaveCount(0);
+  await expect(page.locator('#quote-results img')).toHaveCount(1);
+  await expect(page.locator('#quote-results img')).toHaveAttribute('src',/public\/cars\//);
+  await expect(page.locator('#quote-results img[onerror]')).toHaveCount(0);
   expect(await page.evaluate(()=>window.noteXss)).toBeUndefined();
   await page.getByRole('tab',{name:'Trả góp',exact:true}).click();
   await expect(page.locator('.payment-card.loan')).toBeVisible();
@@ -19,7 +21,7 @@ test('editable note dropdown and total-only reduction',async ({page})=>{
   await expect(page.locator('.loan-note > b')).toContainText('159,800,000');
   await expect(page.locator('#loan-down-payment')).toHaveValue('28,200,000');
   await expect(page.locator('.payment-card.loan .fee-breakdown')).toContainText('4,500,000');
-  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026112602')).currentQuoteImageData());
+  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120101')).currentQuoteImageData());
   expect(data.paymentTotal).toContain('37,025,000');
   expect(data.paymentRows.some(row=>row.note===note && row.value.includes('1,000,000'))).toBe(true);
   const downloading=page.waitForEvent('download');

@@ -36,6 +36,8 @@ Phí biển, TNDS, đường bộ ở FEES của js/pages/quote.js. VF Wild vẫ
 
 ## Trả góp và PNG
 
+Giao diện 01/12/2026 dùng mẫu giấy navy–vàng, ảnh dòng xe, ba thẻ tổng quan và các nhóm giá xe/lăn bánh/tổng thanh toán; trả góp bổ sung vốn đối ứng và dư nợ theo phương thức đang chọn. Không lấy số tiền, phí, chính sách quà tặng hoặc ngân hàng từ ảnh mẫu. Ảnh xe là ảnh minh họa của dòng xe, không cam kết đúng màu đã chọn. PNG dựng theo cùng dữ liệu kết quả và tải ảnh xe nội bộ, có dự phòng khi ảnh không tải được.
+
 ### Ghi chú và giảm trên tổng thanh toán
 
 Dropdown ghi chú có thể thêm lựa chọn mới (tối đa 80 ký tự, chỉ trong phiên trang hiện tại). Khoản giảm riêng này áp dụng sau cùng: trả thẳng trừ khỏi giá xe + lăn bánh; trả góp trừ khỏi trả trước + lăn bánh. Không thay đổi giá xe sau ưu đãi, cơ sở bảo hiểm, trả trước theo giá xe hoặc dư nợ vay. PNG lấy đúng dòng giảm, ghi chú và tổng của phương thức đang chọn. Khoản âm/sai định dạng/vượt tổng phương thức đang chọn bị báo lỗi, không áp dụng và khóa xuất ảnh; đổi phương thức tính và kiểm tra lại.

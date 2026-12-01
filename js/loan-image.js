@@ -8,13 +8,17 @@ export async function createLoanImages(plan,date=new Date()) {
   const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1040;
   const ctx=canvas.getContext('2d');
   if (!ctx) throw new Error('Không thể tạo ảnh.');
-  ctx.fillStyle='#fff'; ctx.fillRect(0,0,1080,1120); ctx.textBaseline='top';
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,1080,1040); ctx.textBaseline='top';
   const text=(value,x,y,size=26,color='#172b4d',weight=400,align='left',width=984)=>{
     ctx.font=`${weight} ${size}px Arial,sans-serif`; ctx.fillStyle=color; ctx.textAlign=align; ctx.fillText(String(value),x,y,width);
   };
-  ctx.fillStyle='#0c54cf';ctx.fillRect(0,0,1080,134);
-  text('THỊNH XE ĐIỆN · TÓM TẮT KHOẢN VAY',48,30,34,'#fff',700);
-  text(`Ngày lập ${new Intl.DateTimeFormat('vi-VN').format(date)} · Dư nợ giảm dần`,48,86,23,'#e5efff');
+  const header=ctx.createLinearGradient(0,0,1080,134);
+  header.addColorStop(0,'#0c1c39'); header.addColorStop(1,'#1c447b');
+  ctx.fillStyle=header;ctx.fillRect(0,0,1080,134);
+  text('VINFAST · THỊNH XE ĐIỆN',48,22,20,'#e2bd6f',700);
+  text('TÓM TẮT KHOẢN VAY',48,53,34,'#fff',700);
+  text(`Ngày lập ${new Intl.DateTimeFormat('vi-VN').format(date)} · Dư nợ giảm dần`,48,100,19,'#dce5f4');
+  ctx.fillStyle='#c5a052';ctx.fillRect(0,134,1080,4);
   text(`Số tiền vay: ${number(principal)} đ`,48,170,34,'#172b4d',700);
   text(`Thời hạn: ${months} tháng (${months/12} năm)`,48,222);
   text(fixedMonths ? `Ưu đãi: ${rate(annualRate)}%/năm trong ${fixedMonths} tháng` : 'Không có giai đoạn ưu đãi',48,268);
@@ -28,10 +32,10 @@ export async function createLoanImages(plan,date=new Date()) {
   ];
   rows.forEach(([label,value],index)=>{
     const y=386+index*82;
-    ctx.fillStyle=index===4 ? '#edf4ff' : index%2 ? '#f7f9fc' : '#fff';
+    ctx.fillStyle=index===4 ? '#122b50' : index===0 ? '#fbf5e5' : index%2 ? '#f5f7fb' : '#fff';
     ctx.fillRect(32,y-14,1016,78);
-    text(label,48,y+7,25,'#51647d',400,'left',450);
-    text(value,1032,y+7,30,index===4 ? '#084ec0' : '#172b4d',700,'right',480);
+    text(label,48,y+7,25,index===4 ? '#e2bd6f' : '#51647d',index===4 ? 700 : 400,'left',450);
+    text(value,1032,y+7,30,index===4 ? '#fff' : '#122442',700,'right',480);
   });
   text('Khoản trả thay đổi theo từng tháng; các mức trên là kỳ đầu mỗi giai đoạn.',48,820,22,'#51647d');
   text('Lãi = dư nợ đầu kỳ × lãi suất năm / 12. Gốc chia đều theo thời hạn.',48,863,22,'#51647d');

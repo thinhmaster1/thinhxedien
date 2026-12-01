@@ -1,0 +1,50 @@
+/* Financial tools share the quotation's navy, gold and paper palette. */
+@media screen {
+  html body.loan-page[data-page="loan"] .loan-hero {
+    padding:32px 36px; border-radius:24px; border:0; border-bottom:4px solid #c5a052;
+    background:linear-gradient(120deg,#0c1c39,#1c447b); color:#fff;
+  }
+  .loan-page .loan-eyebrow { display:block; color:#e2bd6f; font-size:.75rem; font-weight:700; letter-spacing:.16em; margin-bottom:12px; }
+  html body.loan-page[data-page="loan"] .loan-hero h1 { color:#fff; font-size:clamp(1.8rem,4vw,2.5rem); margin:0 0 12px; }
+  html body.loan-page[data-page="loan"] .loan-hero p { color:#dce5f4; line-height:1.6; }
+  .loan-page .loan-method { display:inline-block; color:#e4eaf5; border:1px solid #ffffff30; background:#ffffff09; border-radius:24px; padding:8px 14px; margin-top:20px; font-size:.8rem; line-height:1.5; }
+  .loan-page .loan-workspace { gap:24px; margin:24px auto; }
+  .loan-page .loan-form,.loan-page .loan-overview { border-radius:20px; padding:28px; }
+  .loan-page .loan-form h2,.loan-page .loan-overview h2 { display:flex; gap:10px; align-items:center; line-height:1.4; font-size:1.15rem; }
+  .loan-page .loan-step { display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; height:28px; background:linear-gradient(120deg,#b98f3e,#dec27b); color:#fff; font-size:.9rem; font-weight:700; border-radius:50%; }
+  .loan-page .loan-form label>div { border-radius:12px; }
+  .loan-page .loan-form input { font-variant-numeric:tabular-nums; }
+  body.loan-page .loan-overview { background:#fff; color:#122442; border-color:#e0e5ed; color-scheme:light; }
+  .loan-page .loan-stage-payments { gap:12px; }
+  .loan-page .loan-stage-payments>div { padding:18px; border:1px solid #e0e5ed; border-radius:14px; background:#f5f7fb; }
+  .loan-page .loan-stage-payments>div:first-child { background:#fbf5e5; border-color:#e6d5aa; }
+  .loan-page .loan-stage-payments span,.loan-page .loan-totals span { color:#55637a; }
+  .loan-page .loan-stage-payments strong { color:#122442; font-size:clamp(1.25rem,2.2vw,1.65rem); font-variant-numeric:tabular-nums; }
+  .loan-page #floating-start-label,.loan-page #loan-term-label,.loan-page #loan-export-status { color:#617087; }
+  .loan-page .loan-totals { display:flex; flex-direction:column; margin-top:20px; gap:0; }
+  .loan-page .loan-totals article { border-color:#e8ecf2; padding:14px 4px; }
+  .loan-page .loan-totals b { color:#122442; font-variant-numeric:tabular-nums; }
+  .loan-page .loan-totals article:nth-child(3) { order:-1; }
+  .loan-page .loan-totals article:nth-child(2) { order:1; padding:20px; margin-top:8px; background:linear-gradient(120deg,#0c1c39,#1c447b); border:0; border-radius:14px; }
+  .loan-page .loan-totals article:nth-child(2) span { color:#e2bd6f; font-weight:700; }
+  .loan-page .loan-totals article:nth-child(2) b { color:#fff; font-size:1.35rem; }
+  .loan-page #print-loan { background:#153766; color:#fff; padding:14px 18px; border-radius:12px; box-shadow:none; }
+  .loan-page #download-loan-schedule { background:#fff; border-color:#bdc9dc; color:#153766; padding:14px 18px; box-shadow:none; }
+  .loan-page #print-loan:hover:not(:disabled) { background:#204b84; }
+  .loan-page #download-loan-schedule:hover:not(:disabled) { background:#f2f5fa; }
+  .loan-page .loan-image-download { color:#153766; }
+  .loan-page .loan-schedule>summary { padding:20px 24px; border-radius:16px; border-left:4px solid #c5a052; }
+  html body.loan-page[data-page="loan"] .loan-table-wrap { background:#fff; color:#122442; border-color:#e0e5ed; color-scheme:light; }
+  html body.loan-page[data-page="loan"] .loan-table td,html body.loan-page[data-page="loan"] .loan-table td b { color:#122442; border-color:#e8ecf2; }
+  html body.loan-page[data-page="loan"] .loan-table tbody tr:hover { background:#f5f7fb; }
+  .loan-page .loan-table thead th { background:#122b50; color:#fff; border-color:#294366; }
+  html body.loan-page[data-page="loan"] .loan-table .is-floating-start { background:#fbf0d8; }
+  .loan-page :is(button,input,summary,a):focus-visible { outline:3px solid #c5a052; outline-offset:3px; }
+  @media(max-width:600px) {
+    html body.loan-page[data-page="loan"] .loan-hero { padding:24px 20px; border-radius:18px; }
+    .loan-page .loan-form,.loan-page .loan-overview { padding:20px; border-radius:16px; }
+    .loan-page .loan-stage-payments>div { flex-direction:column; align-items:flex-start; padding:16px; }
+    .loan-page .loan-totals article:nth-child(2) { flex-direction:column; align-items:flex-start; padding:16px; }
+    .loan-page .loan-eyebrow { letter-spacing:.1em; font-size:.7rem; }
+  }
+}
