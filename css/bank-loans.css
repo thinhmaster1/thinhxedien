@@ -1,0 +1,22 @@
+.bank-picker { display:grid; gap:12px; min-width:0; margin-bottom:20px; }
+.bank-picker label { min-width:0; margin:0; }
+.bank-picker label>span { display:block; margin-bottom:8px; font-size:.875rem; color:var(--gray); }
+.bank-picker select { display:block; width:100%; min-width:0; max-width:100%; border:1px solid var(--line); padding:13px 12px; border-radius:12px; background:var(--surface); color:var(--black); font:inherit; font-size:.9rem; text-overflow:ellipsis; }
+.bank-guidance { font-size:.8rem; line-height:1.65; color:var(--gray); margin:0; overflow-wrap:anywhere; }
+.bank-source { font-size:.75rem; color:var(--gray); line-height:1.6; margin:0; }
+.bank-warning { color:#944f08; background:#fff4df; border:1px solid #e4c68c; padding:12px; border-radius:10px; font-size:.8rem; line-height:1.6; }
+.bank-warning:empty { display:none; }
+html[data-theme="dark"] .bank-warning { color:#ffe0a0; background:#312512; border-color:#6f5426; }
+.loan-page #loan-fee-summary { color:#52627b; margin:12px 0; font-size:.8rem; line-height:1.6; }
+.loan-page #loan-selected-bank { color:#52627b; margin:0 0 14px; font-size:.8rem; line-height:1.6; }
+.loan-page #loan-fee-total[hidden] { display:none; }
+.loan-page #loan-fee-total { order:0; }
+#quote-results .quote-bank-summary { order:5; color:#52627b; font-size:.8rem; line-height:1.6; margin:14px 0 0; padding:12px; background:#f5f7fb; border-radius:10px; }
+.bank-picker [hidden] { display:none!important; }
+.bank-picker button { white-space:normal; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--black); padding:12px; font:inherit; cursor:pointer; }
+@media screen {
+ html body.loan-page[data-page="loan"] .loan-table td:first-child small { color:#785818; }
+ /* Keep the quotation's paper panel readable inside the dark editor. */
+ html body[data-page="quote"] #quote-results .vehicle-cost { background:#fff; color:#142440; border-radius:0; box-shadow:none; }
+}
+@media print { .bank-picker,.bank-source { display:none!important; } }

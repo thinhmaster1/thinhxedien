@@ -69,7 +69,14 @@ export function renderQuoteImage(data) {
   font(measure,19);const disclaimer=lines(measure,data.disclaimer,984);
   const vehicleHeight=rowHeights(vehicleRows);
   const paymentHeight=rowHeights(paymentRows);
-  const loanHeight=data.loan ? 220 : 0;
+  font(measure,19);const bankLines=lines(measure,data.loan?.bank,984);
+  const preview=data.loan?.preview;
+  font(measure,17);const initialLines=lines(measure,preview?.initialNote,460);
+  const descriptionLines=lines(measure,preview?.description,460);
+  const financeCardHeight=preview ? 102+Math.max(initialLines.length,descriptionLines.length)*23 : 94;
+  font(measure,19);const explanationLines=lines(measure,preview?.explanation,984);
+  const gridHeight=preview?.terms.length ? 264 : 0;
+  const loanHeight=data.loan ? (preview ? 58+financeCardHeight+80+gridHeight+explanationLines.length*24+40+(preview.error ? 34 : 0) : 220)+bankLines.length*26 : 0;
   const height=headerHeight+190+90+vehicleHeight+90+paymentHeight+155+loanHeight+130+disclaimer.length*26;
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=height;
   const ctx=canvas.getContext('2d');ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.fillRect(0,0,1080,height);
@@ -120,11 +127,29 @@ export function renderQuoteImage(data) {
   text(detail.paymentMode==='loan' ? 'THANH TOÁN BAN ĐẦU' : 'TỔNG CỘNG LĂN BÁNH',54,y+20,22,'#e0c785',700);
   text(data.paymentTotal,1024,y+56,47,'#fff',700,'right',950);y+=145;
   if(data.loan) {
-    heading('3','PHƯƠNG ÁN TRẢ GÓP');
-    for(const [i,label,value] of [[0,'Trả trước trên giá xe',detail.downPayment],[1,data.loan.label,data.loan.value]]) {
-      const x=34+i*516;ctx.fillStyle='#f5f7fb';ctx.fillRect(x,y,496,94);
+    heading('3',preview ? `DỰ TÍNH TRẢ GÓP · ${preview.bankName}` : 'PHƯƠNG ÁN TRẢ GÓP');
+    for(const [i,label,value] of [[0,preview ? 'Số tiền cần trả ban đầu' : 'Trả trước trên giá xe',preview?.initialPayment || detail.downPayment],[1,data.loan.label,data.loan.value]]) {
+      const x=34+i*516;ctx.fillStyle='#f5f7fb';ctx.fillRect(x,y,496,financeCardHeight);
       text(label,x+248,y+17,20,'#687488',500,'center',460);text(value || '—',x+248,y+50,29,'#132440',700,'center',460);
-    }y+=108;text(data.loan.note,48,y,18,'#6d7785',400,'left',984);y+=38;
+      if(preview)(i===0 ? initialLines : descriptionLines).forEach((line,n)=>text(line,x+248,y+94+n*23,17,'#52627b',400,'center',460));
+    }y+=financeCardHeight+14;
+    if(preview){
+      ctx.fillStyle='#173964';ctx.fillRect(34,y,1012,12);ctx.fillStyle='#c5a052';ctx.fillRect(34,y,1012*preview.ownPercent/100,12);y+=22;
+      text(`Vốn tự có ${Math.round(preview.ownPercent*10)/10}% giá xe`,34,y,18,'#52627b');
+      text(`Khoản vay ${Math.round(preview.loanPercentage*10)/10}% giá xe`,1046,y,18,'#52627b',400,'right');y+=36;
+      if(preview.error){text(preview.error,48,y,19,'#9c2929',400,'left',984);y+=34;}
+      preview.terms.forEach((term,index)=>{
+        const x=34+(index%3)*342,top=y+Math.floor(index/3)*132;
+        ctx.fillStyle=term.years===preview.selectedYears ? '#fcf8ed' : '#fff';ctx.fillRect(x,top,328,120);
+        ctx.strokeStyle=term.years===preview.selectedYears ? '#c5a052' : '#e0e5ed';ctx.strokeRect(x,top,328,120);
+        text(`Vay ${term.years} năm`,x+164,top+14,21,'#142440',700,'center');
+        text(term.firstPayment===null ? 'Chưa nhập lãi' : money(Math.round(term.firstPayment)),x+164,top+44,27,'#142440',700,'center',304);
+        text('mỗi tháng (tháng đầu)',x+164,top+79,17,'#52627b',400,'center');
+        text(term.afterMonth===null ? 'Cố định toàn kỳ' : term.afterPayment===null ? 'Sau ưu đãi: chưa nhập lãi' : `Sau ưu đãi ~${money(Math.round(term.afterPayment))}`,x+164,top+100,16,'#52627b',400,'center',304);
+      });y+=gridHeight;
+      explanationLines.forEach(line=>{text(line,48,y+8,19,'#52627b');y+=24;});y+=24;
+    }else{text(data.loan.note,48,y,18,'#6d7785',400,'left',984);y+=24;}
+    bankLines.forEach(line=>{text(line,48,y,19,'#52627b');y+=26;});
   }
   text('Tư vấn: Bùi Đắc Thịnh · 0352 978 519',48,y+10,22,'#173964',700);y+=52;
   disclaimer.forEach((line,i)=>text(line,48,y+i*26,19,'#748092'));

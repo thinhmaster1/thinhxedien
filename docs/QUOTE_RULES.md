@@ -52,6 +52,18 @@ Trả thẳng = giá xe + lăn bánh tiền mặt. PNG phải dùng phương th�
 
 ## Lãi dư nợ giảm dần
 
+### Ngân hàng / đối tác (01/12/2026)
+
+Báo giá mặc định MIRAE gói 8,9% cố định 18 tháng; vẫn vay 85% giá xe sau ưu đãi và đổi đối tác/gói được. Sáu thẻ 3–8 năm lấy từ hàm dư nợ giảm dần dùng chung, gồm tiền trả tháng đầu và kỳ đầu sau ưu đãi nếu đã nhập lãi thả nổi. Không tự đặt lãi sau ưu đãi; bỏ trống thì chỉ hiện mức kỳ đầu. Với ưu đãi 0 tháng, chưa có lãi thả nổi thì không tính cả kỳ đầu. TIMA cộng phí PDV phân bổ vào mức trả tháng, không có giai đoạn thả nổi. Mức lãi BIDV/custom chưa nhập thì không tạo số dự tính.
+
+Thẻ tiền cần trả ban đầu = trả trước trên giá xe + chi phí lăn bánh phương án vay − giảm trên tổng. Thẻ khoản vay và thanh tỷ lệ vẫn chỉ tính theo giá xe sau ưu đãi; các phí không được cộng vào dư nợ. Chọn kỳ hạn (mặc định tô sáng 6 năm) chuyển đúng kỳ hạn, mức lãi, gói, khoản vay sang trang tính lãi. PNG báo giá có cùng sáu thẻ và ghi chú giả định như giao diện; trả thẳng không có phần này.
+
+data/bank-loans.json lưu 8 đối tác theo ảnh người dùng cung cấp ngày 01/12/2026; ảnh không ghi ngày hiệu lực. Không coi bảng là lãi suất đã được xác nhận độc lập. LOTTE có 9,6%/12 tháng, 9,9%/24 tháng; MIRAE 8,9%/18 tháng, 9,2%/24 tháng; VPBank 11%, Shinhan 10,6%, TPBank 10,5%, Sacombank 10%, đều 12 tháng. BIDV 10–10,2%/12 tháng, không tự lấy một đầu khoảng làm mức mặc định: người dùng nhập mức được tư vấn. Chọn gói xóa lãi thả nổi cũ; cần nhập mức tham khảo nếu kỳ vay dài hơn ưu đãi. Kỳ vay ngắn hơn gói chỉ dùng ưu đãi trong số tháng thực vay.
+
+Tỷ lệ vay theo dòng xe/loại biển là gợi ý từ bảng, không tự thay số tiền trả trước hay từ chối khoản vay. Khi vượt mức, báo nhắc và có nút áp dụng mức đó. TIMA có thể xét ngoại lệ trên 70%; công cụ không xác nhận khả năng được duyệt. Chuyển từ báo giá sang tính lãi giữ số tiền, đối tác, gói, xe và biển qua URL; PNG báo giá ghi gói tham khảo, PNG lịch vay ghi đối tác và mức lãi thực sự đang tính.
+
+TIMA: lãi 11%/năm trên dư nợ giảm dần, cố định suốt kỳ; PDV 4,89%/năm trên khoản vay gốc ban đầu được tính riêng. Mô phỏng phân bổ PDV đều mỗi tháng = khoản vay ban đầu × 4,89% / 12. Tổng trả mỗi kỳ = gốc + lãi + PDV; tổng lãi không gộp phí. UI, lịch tháng và hai PNG cùng gồm phí này. Ảnh không mô tả lịch thu PDV; giao diện ghi rõ cần xác nhận lịch thu theo hợp đồng. Không có kỳ thả nổi với gói này.
+
 Gốc mỗi tháng = khoản vay / số tháng. Lãi kỳ = dư nợ đầu kỳ × lãi suất năm / 100 / 12. Lãi thả nổi bắt đầu tháng sau fixedMonths. Kỳ cuối trả hết dư nợ còn lại. Không làm tròn sớm từng phép tính; định dạng khi hiển thị.
 
 Rà soát 17/10/2026: chặn số không hữu hạn, tiền vay không nguyên/ngoài 1đ–1.000 tỷ, lãi ngoài 0–100%, kỳ hạn không nguyên hoặc ngoài 1–360 tháng và kỳ ưu đãi ngoài 0–kỳ hạn. Trang nhập kỳ hạn 1–30 năm nguyên. Không tự sửa số sai thành số hợp lệ. Ưu đãi 0 tháng nghĩa là lãi thả nổi từ kỳ đầu; ưu đãi hết kỳ hạn thì không có giai đoạn thả nổi. Mức thả nổi là giả định cố định cho giai đoạn sau ưu đãi, không mô phỏng từng lần ngân hàng điều chỉnh.

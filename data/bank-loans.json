@@ -1,0 +1,16 @@
+{
+  "reviewedAt": "2026-12-01",
+  "effectiveDate": null,
+  "source": "Ảnh bảng đối tác, lãi suất và tỷ lệ cho vay do người dùng cung cấp ngày 01/12/2026 (codex-clipboard-e725c41a-60f7-46d7-9cb4-bea4f1050ad5.png)",
+  "note": "Dữ liệu tham khảo theo bảng được cung cấp; ảnh không ghi ngày hiệu lực hoặc lãi suất sau ưu đãi. Điều kiện thực tế theo phê duyệt và hợp đồng của từng đối tác.",
+  "banks": [
+    {"id":"lotte","name":"LOTTE","offers":[{"id":"12m","annualRate":9.6,"fixedMonths":12},{"id":"24m","annualRate":9.9,"fixedMonths":24}],"limits":{"white":90,"yellow":90},"modelLimits":{"vf-3":100,"vf-5":100,"herio-green":100,"minio-green":100,"limo-green":100,"nerio-green":100},"yellowNote":"Ưu tiên biển vàng."},
+    {"id":"mirae","name":"MIRAE","offers":[{"id":"18m","annualRate":8.9,"fixedMonths":18},{"id":"24m","annualRate":9.2,"fixedMonths":24}],"limits":{"white":90,"yellow":90},"modelLimits":{"vf-3":100,"minio-green":100},"yellowNote":"Ưu tiên biển vàng."},
+    {"id":"vpbank","name":"VPBank","offers":[{"id":"12m","annualRate":11,"fixedMonths":12}],"limits":{"white":85,"yellow":85},"yellowNote":"Đang hỗ trợ biển vàng."},
+    {"id":"shinhanbank","name":"Shinhan Bank","offers":[{"id":"12m","annualRate":10.6,"fixedMonths":12}],"limits":{"white":85,"yellow":85},"yellowNote":"Đang hỗ trợ biển vàng."},
+    {"id":"tpbank","name":"TPBank","offers":[{"id":"12m","annualRate":10.5,"fixedMonths":12}],"limits":{"white":80,"yellow":65},"yellowNote":"Không ưu tiên biển vàng."},
+    {"id":"sacombank","name":"Sacombank","offers":[{"id":"12m","annualRate":10,"fixedMonths":12}],"limits":{"white":80,"yellow":80},"yellowNote":"Đang hỗ trợ biển vàng."},
+    {"id":"bidv","name":"BIDV","offers":[{"id":"12m","annualRate":null,"rateMin":10,"rateMax":10.2,"fixedMonths":12}],"limits":{"white":80,"yellow":80},"yellowNote":"Đang hỗ trợ biển vàng."},
+    {"id":"tima","name":"TIMA","offers":[{"id":"full","annualRate":11,"fullTerm":true,"serviceAnnualRate":4.89}],"limits":{"white":70,"yellow":70},"yellowNote":"Theo bảng: xem xét khách hàng có lịch sử nợ xấu hoặc tài chính yếu; không bảo đảm được duyệt.","note":"Có thể xem xét ngoại lệ vay trên 70% tùy hồ sơ. Phí PDV 4,89%/năm tính trên dư nợ gốc; công cụ phân bổ đều phí theo tháng để dự tính, lịch thu thực tế cần xác nhận theo hợp đồng."}
+  ]
+}

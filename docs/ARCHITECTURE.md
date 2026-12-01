@@ -6,6 +6,8 @@ Website tĩnh phục vụ trên GitHub Pages, dùng HTML, CSS và ES modules. pa
 | --- | --- |
 | data/cars.json | Danh mục xe, phiên bản, giá, màu, thông số, tóm tắt và nguồn |
 | data/promotions.json | Chương trình, nhóm đối tượng, tỷ lệ và ưu đãi riêng |
+| data/bank-loans.json | Lãi suất, gói và tỷ lệ vay theo bảng đối tác người dùng cung cấp; chưa có ngày hiệu lực |
+| js/bank-loans.js | Đọc bảng đối tác, mô tả gói và chọn tỷ lệ theo xe/biển, dùng chung báo giá và tính lãi |
 | js/core.js | Fetch JSON với no-cache, định dạng tiền, escape, tham số URL, nhóm thông số |
 | js/components.js | Menu, footer, SEO, giao diện sáng/tối và thành phần chung |
 | js/detail-content.js | Tóm tắt xe và nguồn tham chiếu |

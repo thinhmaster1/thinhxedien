@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/premium.css?v=2026091903">
   <link rel="stylesheet" href="css/loan.css?v=2026101704">
   <link rel="stylesheet" href="css/loan-template.css?v=2026120101"><script src="js/file-protocol.js" defer></script>
+  <link rel="stylesheet" href="css/bank-loans.css?v=2026120102">
 </head>
 <body class="loan-page">
   <div id="header"></div>
@@ -22,6 +23,12 @@
     <section class="loan-workspace">
       <form class="loan-form" id="loan-form">
         <div><h2><span class="loan-step" aria-hidden="true">1</span> Thông tin khoản vay</h2></div>
+        <section class="bank-picker" aria-label="Chọn ngân hàng và gói vay">
+          <label><span>Ngân hàng / đối tác</span><select id="loan-bank"><option value="">Tự nhập lãi suất</option></select></label>
+          <label id="loan-offer-field" hidden><span>Gói lãi suất</span><select id="loan-offer"></select></label>
+          <p class="bank-guidance" id="loan-bank-guidance"></p>
+          <p class="bank-source" id="loan-bank-source"></p>
+        </section>
         <label><span>Số tiền vay</span><div><input id="loan-amount" type="text" inputmode="numeric" value="500,000,000" required><b>₫</b></div></label>
         <label><span>Lãi suất ưu đãi ban đầu</span><div><input id="loan-rate" type="number" min="0" max="100" step="any" value="8.5" required><b>%/năm</b></div></label>
         <label><span>Thời gian ưu đãi</span><div><input id="loan-fixed-months" type="number" min="0" max="360" step="1" value="12" required><b>tháng</b></div><small>Nhập 0 nếu áp dụng lãi thả nổi ngay từ đầu.</small></label>
@@ -33,13 +40,16 @@
       <div class="loan-overview" aria-live="polite">
         <h2><span class="loan-step" aria-hidden="true">2</span> Kết quả tham khảo</h2>
         <div class="loan-payment">
+          <p id="loan-selected-bank" class="bank-guidance"></p>
           <div class="loan-stage-payments">
             <div><span>Kỳ đầu · ưu đãi</span><strong id="monthly-payment">—</strong></div>
             <div><span>Kỳ đầu · thả nổi</span><strong id="floating-payment">—</strong></div>
           </div>
           <p id="floating-start-label">—</p>
           <p id="loan-term-label">—</p>
+          <p id="loan-fee-summary" hidden></p>
         </div>
+        <article id="loan-fee-total" hidden><span>Tổng phí PDV</span><b id="total-service-fee">—</b></article>
         <div class="loan-totals"><article><span>Tổng tiền lãi</span><b id="total-interest">—</b></article><article><span>Tổng gốc + lãi</span><b id="total-payment">—</b></article><article><span>Tiền vay ban đầu</span><b id="principal-total">—</b></article></div>
         <button type="button" id="print-loan" class="blue-button" disabled>Tải ảnh tóm tắt</button>
         <button type="button" id="download-loan-schedule" class="blue-button" disabled>Tải ảnh lịch trả nợ hàng tháng</button>
@@ -49,6 +59,6 @@
     <details class="loan-schedule" id="loan-details"><summary>Xem lịch trả nợ từng tháng</summary><div class="loan-schedule__heading"><div><span>LỊCH THANH TOÁN</span><h2>Chi tiết từng tháng.</h2></div><p>Mỗi kỳ thể hiện tiền gốc chia đều, lãi trên dư nợ đầu kỳ và dư nợ giảm sau thanh toán. Vuốt ngang để xem đủ bảng trên điện thoại.</p></div><div class="loan-table-wrap" tabindex="0" role="region" aria-label="Bảng lịch trả nợ, có thể cuộn ngang"><table class="loan-table"><thead><tr><th scope="col">Tháng</th><th scope="col">Lãi suất</th><th scope="col">Dư nợ đầu kỳ</th><th scope="col">Tiền gốc</th><th scope="col">Tiền lãi</th><th scope="col">Thanh toán</th><th scope="col">Dư nợ còn lại</th></tr></thead><tbody id="loan-schedule-body"></tbody></table></div><p class="loan-note">Báo cáo tham khảo, không phải cam kết cấp tín dụng. Lãi thả nổi là giả định cố định cho giai đoạn sau ưu đãi, không dự báo điều chỉnh thực tế. Tính theo lãi suất năm / 12; ngân hàng có thể tính theo ngày, cách làm tròn, phí và lịch giải ngân khác. Số hiển thị làm tròn đến đồng, không làm tròn sớm trong công thức.</p></details>
   </main>
   <div id="footer"></div>
-  <script type="module" src="js/pages/loan.js?v=2026120101"></script>
+  <script type="module" src="js/pages/loan.js?v=2026120103"></script>
 </body>
 </html>

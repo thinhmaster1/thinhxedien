@@ -1,0 +1,30 @@
+#quote-results .quote-loan-preview { order:6; margin:0; padding:14px 0 0; min-width:0; color:#142440; }
+#quote-results .quote-loan-preview .change-quote-bank { display:block; margin:0 0 16px auto; padding:10px 14px; border:1px solid #ccd8e9; border-radius:10px; color:#173964; background:#fff; font:inherit; font-size:.75rem; cursor:pointer; }
+#quote-results .quote-finance-bar { display:flex; height:12px; border-radius:12px; overflow:hidden; background:#173964; }
+#quote-results .quote-finance-bar>span { display:block; background:linear-gradient(90deg,#c39c48,#ead394); height:100%; }
+#quote-results .quote-finance-legend { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 0 16px; font-size:.7rem; color:#52627b; }
+#quote-results .quote-loan-terms { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+#quote-results .quote-loan-terms button { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; min-width:0; padding:16px 8px; gap:7px; border:1px solid #e0e5ed; border-radius:12px; background:#fff; color:#142440; text-align:center; font:inherit; cursor:pointer; }
+#quote-results .quote-loan-terms button[aria-pressed="true"] { border-color:#c5a052; background:#fcf8ed; box-shadow:0 0 0 1px #c5a05220; }
+#quote-results .quote-loan-terms button:focus-visible,#quote-results .change-quote-bank:focus-visible { outline:3px solid #c5a052; outline-offset:2px; }
+#quote-results .quote-loan-terms span { font-size:.8rem; font-weight:700; }
+#quote-results .quote-loan-terms strong { display:block; font-size:clamp(.85rem,1.3vw,1.05rem); line-height:1.4; overflow-wrap:anywhere; max-width:100%; font-variant-numeric:tabular-nums; }
+#quote-results .quote-loan-terms small { display:block; font-size:.68rem; color:#52627b; line-height:1.5; overflow-wrap:anywhere; }
+#quote-results .quote-terms-explanation { font-size:.72rem; line-height:1.7; color:#52627b; margin:14px 0 0; }
+#quote-results .quote-terms-error { font-size:.8rem; line-height:1.6; color:#9c2929; }
+.bank-picker input { display:block; min-width:0; max-width:100%; width:100%; padding:13px 12px; border:1px solid var(--line); border-radius:12px; color:var(--black); background:var(--surface); font:inherit; }
+.bank-picker label>small { display:block; color:var(--gray); line-height:1.6; margin-top:8px; font-size:.75rem; }
+#quote-results .quote-loan-downpayment small { display:block; margin-top:10px; color:#52627b; font-size:.7rem; line-height:1.5; }
+#quote-results .loan-note { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+#quote-results .loan-note h4 { grid-column:1/-1; }
+#quote-results .loan-note>.quote-loan-downpayment { grid-row:2/5; }
+#quote-results .loan-note>span { grid-row:2; }
+#quote-results .loan-note>b { grid-row:3; }
+#quote-results .loan-note>small { grid-column:2; grid-row:4; color:#52627b; }
+#quote-results .loan-note>a,#quote-results .loan-note>.loan-paid-off { grid-row:5; grid-column:1/-1; }
+@media(max-width:600px) { #quote-results .quote-loan-terms { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) {
+ #quote-results .loan-note { grid-template-columns:minmax(0,1fr); }
+ #quote-results .loan-note>* { grid-column:1; grid-row:auto; }
+ #quote-results .loan-note>.quote-loan-downpayment,#quote-results .loan-note>span,#quote-results .loan-note>b,#quote-results .loan-note>small,#quote-results .loan-note>a,#quote-results .loan-note>.loan-paid-off { grid-column:1; grid-row:auto; }
+}
