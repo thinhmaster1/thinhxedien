@@ -1,5 +1,24 @@
 {
-  "updated": "20/09/2026",
+  "updated": "02/12/2026",
+  "insuranceGift": {
+    "title": "Tặng 2 năm bảo hiểm vật chất",
+    "period": "17/11/2026 đến hết 31/12/2026 · Theo ngày xuất hóa đơn",
+    "startDate": "2026-11-17",
+    "endDate": "2026-12-31",
+    "modelLabel": "Herio Green, VF 5 Plus, VF 6 Eco/Plus, VF 8 Eco/Plus, VF MPV 7 và Limo Green",
+    "conversions": [
+      {"modelLabel":"VF 5 Plus và Herio Green","amount":10000000,"models":{"vf-5":["Plus"],"herio-green":[]}},
+      {"modelLabel":"VF 6 Eco/Plus","amount":12000000,"models":{"vf-6":["Eco","Plus"]}},
+      {"modelLabel":"VF 8 Eco/Plus","amount":18000000,"models":{"vf-8":["Eco","Plus"]}},
+      {"modelLabel":"VF MPV 7 và Limo Green","amount":15000000,"models":{"mpv-7":[],"limo-green":[]}}
+    ],
+    "conditions": [
+      "Biển trắng được chọn nhận bảo hiểm hoặc quy đổi tiền giảm vào giá xe.",
+      "Biển vàng chỉ được quy đổi tiền giảm vào giá xe.",
+      "Nếu khách đã được cấp giấy chứng nhận bảo hiểm, đại lý được hủy tag quà tặng trong vòng 7 ngày kể từ ngày cấp.",
+      "Nếu hủy sau 7 ngày, đại lý chịu phí sử dụng tính từ ngày cấp đến ngày thông báo hủy."
+    ]
+  },
   "futureGreen2": {
     "label": "CHƯƠNG TRÌNH MỚI · VÌ TƯƠNG LAI XANH 2",
     "title": "Chuyển đổi xanh, ưu đãi đến 9% MSRP.",

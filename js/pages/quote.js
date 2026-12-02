@@ -196,6 +196,14 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
   const versionSelect = document.querySelector("#version-select");
   const colorSelect = document.querySelector("#color-select");
   const modelPromotionsRoot = document.querySelector("#model-promotions");
+  const insuranceProgram = promotions.insuranceGift;
+  const invoiceToday = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  modelPromotionsRoot.insertAdjacentHTML('afterend', `<div id="insurance-gift-field" hidden><label><span>Ngày xuất hóa đơn dự kiến</span><input id="insurance-invoice-date" type="date" value="${esc(invoiceToday)}"></label><label><span>Bảo hiểm vật chất · Ưu đãi 2 năm</span><select id="insurance-gift"><option value="">Không áp dụng</option><option value="gift">Nhận 2 năm bảo hiểm vật chất</option><option value="conversion">Quy đổi giảm vào giá xe</option></select></label><p class="promotion-help" id="insurance-gift-help" role="status"></p></div>`);
+  const insuranceField = document.querySelector('#insurance-gift-field');
+  const insuranceSelect = document.querySelector('#insurance-gift');
+  const invoiceDateInput = document.querySelector('#insurance-invoice-date');
+  const insuranceHelp = document.querySelector('#insurance-gift-help');
+  const cashInsurance = document.querySelector('#physical-cash');
   const customerPromotionSelect = document.querySelector("#customer-promotion");
   const discountInput = document.querySelector("#discount");
   const discountLimitNote = document.querySelector("#discount-limit");
@@ -232,6 +240,10 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
   let selectedLoanYears = 6;
 
   const selectedCar = () => quoteCars.find(car => car.slug === carSelect.value) || quoteCars[0];
+  const insuranceConversion = (slug,versionName) => promotions.insuranceGift.conversions.find(item => {
+    const variants = item.models[slug];
+    return variants && (!variants.length || variants.includes(versionName.split(' ')[0]));
+  })?.amount || 0;
   const customerPromotionRate = (promotion,carSlug) => promotion?.type === "programPercent"
     ? tieredPromotionRate(promotions[promotion.program],promotion.audience,carSlug)
     : Number(promotion?.value) || 0;
@@ -254,6 +266,23 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
   function calculate() {
     const car = selectedCar();
     const version = car.versions[Number(versionSelect.value) || 0];
+    const plate = form.elements.plate.value;
+    const conversion = insuranceConversion(car.slug,version.name);
+    const invoiceDate = invoiceDateInput.value;
+    const inPeriod = invoiceDate >= insuranceProgram.startDate && invoiceDate <= insuranceProgram.endDate;
+    const canApply = Boolean(conversion && inPeriod);
+    const canReceiveGift = canApply && plate === 'white';
+    insuranceField.hidden = !conversion;
+    insuranceSelect.disabled = !canApply;
+    const giftOption = insuranceSelect.querySelector('[value="gift"]');
+    giftOption.hidden = giftOption.disabled = !canReceiveGift;
+    if (!canApply || (!canReceiveGift && insuranceSelect.value === 'gift')) insuranceSelect.value = '';
+    if (conversion) insuranceSelect.querySelector('[value="conversion"]').textContent = `Quy đổi giảm ${money(conversion)} vào giá xe`;
+    const plateHelp = plate === 'yellow' ? 'Biển vàng chỉ được quy đổi.' : 'Biển trắng được chọn nhận bảo hiểm hoặc quy đổi.';
+    insuranceHelp.textContent = `${insuranceProgram.period}. ${inPeriod ? plateHelp : 'Chọn ngày xuất hóa đơn trong thời hạn để áp dụng.'}`;
+    const insuranceGift = canReceiveGift && insuranceSelect.value === 'gift';
+    const requestedConversion = canApply && insuranceSelect.value === 'conversion' ? conversion : 0;
+    cashInsurance.disabled = insuranceGift;
     const color = colorSelect.value || car.colors[0];
     const listPrice = version.price;
     const colorFee = car.colorPrices?.[color] || 0;
@@ -268,7 +297,9 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     const requestedCustomerDiscount = ["percent","programPercent"].includes(customerPromotion?.type) ? percentagePromotionDiscount(customerBase,customerRate) : customerPromotion?.type === "fixed" ? customerPromotion.value : 0;
     const customerDiscount = Math.min(requestedCustomerDiscount,Math.max(0,promotionBase - modelDiscount));
     const customerPromotionNote = customerPromotion?.type === "programPercent" ? `${customerPromotion.label} · ${formatPercentage(customerRate * 100)}% MSRP` : customerPromotion?.label;
-    const policyPrice = Math.max(0,promotionBase - modelDiscount - customerDiscount);
+    const priceBeforeConversion = Math.max(0,promotionBase - modelDiscount - customerDiscount);
+    const appliedConversion = Math.min(requestedConversion,priceBeforeConversion);
+    const policyPrice = priceBeforeConversion - appliedConversion;
     const configuredDiscountLimit = manualDiscountLimit(car.slug);
     const manualDiscountMaximum = policyPrice;
     discountLimitNote.textContent = configuredDiscountLimit == null
@@ -279,20 +310,21 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     discountInput.setCustomValidity(manualDiscountValidation.error);
     discountInput.setAttribute("aria-invalid",String(Boolean(manualDiscountValidation.error)));
     discountNote.textContent = manualDiscountValidation.error;
-    const discount = modelDiscount + customerDiscount + manualDiscount;
+    const discount = modelDiscount + customerDiscount + appliedConversion + manualDiscount;
     const vehicleValue = Math.max(0,promotionBase - discount);
     const registrationType = form.elements.registration.value;
     const registrationService = Math.max(0,Number(form.elements.registrationService.value) || 0);
-    const plate = form.elements.plate.value;
     const sevenSeats = /(?:6\s*\/\s*7|7)\s*chỗ/i.test(car.specs.seats || "");
     const registration = FEES.registration[registrationType];
     const road = FEES.road[plate];
     const liability = FEES.liability[`${plate}${sevenSeats ? 7 : 5}`];
     const liabilityNote = car.liabilityNote || (sevenSeats ? "7 chỗ" : "Tối đa 5 chỗ");
     const physicalInsurance = physicalInsuranceQuote(car,vehicleValue,plate);
-    const physical = physicalInsurance.amount;
+    const physical = insuranceGift ? 0 : physicalInsurance.amount;
+    const physicalLabel = insuranceGift ? 'Bảo hiểm vật chất · Tặng 2 năm' : 'Bảo hiểm vật chất';
+    const physicalNote = insuranceGift ? 'Quà tặng chương trình 2026.11' : physicalInsurance.note;
     const fixedFees = registration + registrationService + FEES.inspection + road + liability;
-    const cashPhysical = document.querySelector("#physical-cash").checked ? physical : 0;
+    const cashPhysical = cashInsurance.checked ? physical : 0;
     const cashRollingCosts = rollingCostsTotal(fixedFees,cashPhysical);
     const loanRollingCosts = rollingCostsTotal(fixedFees,physical);
     const cashBeforeTotalDiscount = vehicleValue + cashRollingCosts;
@@ -312,6 +344,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     totalDiscountInput.setCustomValidity(activeAdjustment.error);
     totalDiscountInput.setAttribute('aria-invalid',String(Boolean(activeAdjustment.error)));
     document.querySelector('#total-discount-error').textContent=activeAdjustment.error;
+    const conversionRow = requestedConversion ? feeRow('Quy đổi 2 năm bảo hiểm vật chất',-appliedConversion,appliedConversion<requestedConversion ? `Ưu đãi ${money(requestedConversion)}, tối đa bằng giá xe còn lại.` : 'Giảm vào giá xe · Chương trình 2026.11') : '';
     const totalDiscountRows=(adjustment,before)=>adjustment.value
       ? `${feeSubtotal('Tổng trước giảm',before)}${feeRow('Giảm trên tổng thanh toán',-adjustment.value,totalNoteSelect.value)}`
       : totalNoteSelect.selectedIndex>0 ? `<div class="quote-note-row"><span>Ghi chú<small>${esc(totalNoteSelect.value)}</small></span></div>` : '';
@@ -330,10 +363,11 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     document.querySelector("#quote-results").innerHTML = `<div class="quote-result-head"><div><span>BÁO GIÁ DỰ KIẾN</span><h2>${esc(car.name)}</h2><p>${esc(version.name)} · ${esc(color)}</p>${customer ? `<small>Khách hàng: ${esc(customer)}${customerPhone ? ` · ${esc(customerPhone)}` : ""}</small>` : customerPhone ? `<small>SĐT khách hàng: ${esc(customerPhone)}</small>` : ""}<a class="quote-contact" href="tel:0352978519"><span>Tư vấn bán hàng</span><b>${SALES_ADVISOR}</b><small>${SALES_PHONE}</small></a></div><div class="quote-actions"><button class="is-secondary" type="button" id="download-quote-image">Tải ảnh báo giá</button><small id="quote-export-status" role="status" aria-live="polite"></small></div></div>
       <section class="vehicle-cost"><h3>Giá trị xe</h3>${feeRow("Giá niêm yết",listPrice)}${pendingColorPrice ? '<div><span>Phụ phí màu</span><b>Chưa công bố</b></div>' : feeRow("Phụ phí màu",colorFee)}${modelPromotions.filter(item => item.type === "fixed").map(item => feeRow("Ưu đãi dòng xe",-item.value,item.label)).join("")}${modelPromotions.filter(item => item.type === "gift").map(item => `<div class="promotion-gift"><span>${esc(item.label)}<small>${esc(item.note || "Quà tặng kèm")}</small></span><b>Tặng kèm</b></div>`).join("")}${customerPromotion ? feeRow("Ưu đãi khách hàng",-customerDiscount,customerPromotionNote) : ""}${manualDiscount ? feeRow("Giảm giá thêm",-manualDiscount) : ""}<div class="subtotal"><span>Giá xe sau ưu đãi</span><b>${money(vehicleValue)}</b></div></section>
       <div class="payment-switch" role="tablist" aria-label="Phương thức thanh toán"><button type="button" role="tab" data-payment-mode="cash" aria-selected="${paymentMode === "cash"}">Trả thẳng</button><button type="button" role="tab" data-payment-mode="loan" aria-selected="${paymentMode === "loan"}">Trả góp</button></div>
-      <div class="payment-results"><article class="payment-card cash" data-payment-panel="cash" ${paymentMode === "cash" ? "" : "hidden"}><span>THANH TOÁN TIỀN MẶT</span><h3>${money(cashTotal)}</h3><p>Giá xe cộng tổng chi phí lăn bánh và bảo hiểm tùy chọn.</p><div class="fee-breakdown">${feeRow("Giá xe",vehicleValue)}${feeDivider("Chi phí lăn bánh")}${feeRow("Đăng ký biển",registration,registrationType === "city" ? "Thành phố" : "Tỉnh")}${feeRow("Phí dịch vụ đăng ký xe",registrationService)}${feeRow("Lệ phí đăng kiểm",FEES.inspection)}${feeRow("Bảo trì đường bộ",road,plate === "white" ? "Biển trắng" : "Biển vàng")}${feeRow("Bảo hiểm TNDS",liability,liabilityNote)}${document.querySelector("#physical-cash").checked ? feeRow("Bảo hiểm vật chất",physical,physicalInsurance.note) : ""}${feeSubtotal("Tổng chi phí lăn bánh",cashRollingCosts)}</div></article>
-      <article class="payment-card loan" data-payment-panel="loan" ${paymentMode === "loan" ? "" : "hidden"}><span>THANH TOÁN VAY</span><h3>${money(loanTotal)}</h3><p>Trả trước cộng tổng chi phí lăn bánh, đã gồm bảo hiểm vật chất.</p><div class="fee-breakdown">${feeRow("Số tiền trả trước",downPayment,`${downPaymentPercentageText}% giá trị xe`)}${feeDivider("Chi phí lăn bánh")}${feeRow("Đăng ký biển",registration,registrationType === "city" ? "Thành phố" : "Tỉnh")}${feeRow("Phí dịch vụ đăng ký xe",registrationService)}${feeRow("Lệ phí đăng kiểm",FEES.inspection)}${feeRow("Bảo trì đường bộ",road,plate === "white" ? "Biển trắng" : "Biển vàng")}${feeRow("Bảo hiểm TNDS",liability,liabilityNote)}${feeRow("Bảo hiểm vật chất bắt buộc",physical,physicalInsurance.note)}${feeSubtotal("Tổng chi phí lăn bánh",loanRollingCosts)}</div><div class="loan-note"><span>Dư nợ dự kiến ${loanPercentageText}%</span><b>${money(remainingLoan)}</b><small>${remainingLoan ? "Chưa bao gồm lãi vay ngân hàng." : "Bạn đã nhập số tiền trả trước bằng toàn bộ giá trị xe."}</small>${remainingLoan ? `<a href="loan.html?amount=${Math.ceil(remainingLoan)}">Tính lãi và lịch trả góp <span>›</span></a>` : '<span class="loan-paid-off">Không còn dư nợ để tính lãi</span>'}</div></article></div>
+      <div class="payment-results"><article class="payment-card cash" data-payment-panel="cash" ${paymentMode === "cash" ? "" : "hidden"}><span>THANH TOÁN TIỀN MẶT</span><h3>${money(cashTotal)}</h3><p>Giá xe cộng tổng chi phí lăn bánh và bảo hiểm tùy chọn.</p><div class="fee-breakdown">${feeRow("Giá xe",vehicleValue)}${feeDivider("Chi phí lăn bánh")}${feeRow("Đăng ký biển",registration,registrationType === "city" ? "Thành phố" : "Tỉnh")}${feeRow("Phí dịch vụ đăng ký xe",registrationService)}${feeRow("Lệ phí đăng kiểm",FEES.inspection)}${feeRow("Bảo trì đường bộ",road,plate === "white" ? "Biển trắng" : "Biển vàng")}${feeRow("Bảo hiểm TNDS",liability,liabilityNote)}${insuranceGift || cashInsurance.checked ? feeRow(physicalLabel,physical,physicalNote) : ""}${feeSubtotal("Tổng chi phí lăn bánh",cashRollingCosts)}</div></article>
+      <article class="payment-card loan" data-payment-panel="loan" ${paymentMode === "loan" ? "" : "hidden"}><span>THANH TOÁN VAY</span><h3>${money(loanTotal)}</h3><p>Trả trước cộng tổng chi phí lăn bánh, đã gồm bảo hiểm vật chất.</p><div class="fee-breakdown">${feeRow("Số tiền trả trước",downPayment,`${downPaymentPercentageText}% giá trị xe`)}${feeDivider("Chi phí lăn bánh")}${feeRow("Đăng ký biển",registration,registrationType === "city" ? "Thành phố" : "Tỉnh")}${feeRow("Phí dịch vụ đăng ký xe",registrationService)}${feeRow("Lệ phí đăng kiểm",FEES.inspection)}${feeRow("Bảo trì đường bộ",road,plate === "white" ? "Biển trắng" : "Biển vàng")}${feeRow("Bảo hiểm TNDS",liability,liabilityNote)}${feeRow(insuranceGift ? physicalLabel : "Bảo hiểm vật chất bắt buộc",physical,physicalNote)}${feeSubtotal("Tổng chi phí lăn bánh",loanRollingCosts)}</div><div class="loan-note"><span>Dư nợ dự kiến ${loanPercentageText}%</span><b>${money(remainingLoan)}</b><small>${remainingLoan ? "Chưa bao gồm lãi vay ngân hàng." : "Bạn đã nhập số tiền trả trước bằng toàn bộ giá trị xe."}</small>${remainingLoan ? `<a href="loan.html?amount=${Math.ceil(remainingLoan)}">Tính lãi và lịch trả góp <span>›</span></a>` : '<span class="loan-paid-off">Không còn dư nợ để tính lãi</span>'}</div></article></div>
       <p class="quote-disclaimer">Báo giá mang tính tham khảo theo dữ liệu hiện có. Chi phí thực tế có thể thay đổi theo thời điểm, địa phương, ngân hàng và chính sách bán hàng.${car.registrationNote ? ` ${esc(car.registrationNote)}` : ""}</p>`;
     document.querySelector("#download-quote-image").addEventListener("click", () => downloadQuoteImage(car,paymentMode));
+    document.querySelector('.vehicle-cost .subtotal').insertAdjacentHTML('beforebegin',conversionRow);
     document.querySelector('.payment-card.cash .fee-breakdown').insertAdjacentHTML('beforeend',totalDiscountRows(cashAdjustment,cashBeforeTotalDiscount));
     document.querySelector('.payment-card.loan .fee-breakdown').insertAdjacentHTML('beforeend',totalDiscountRows(loanAdjustment,loanBeforeTotalDiscount));
     document.querySelector('#download-quote-image').disabled=Boolean(activeAdjustment.error);
@@ -378,7 +412,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     }));
   }
 
-  carSelect.addEventListener("change", () => { updateOptions(); calculate(); });
+  carSelect.addEventListener("change", () => { insuranceSelect.value=''; updateOptions(); calculate(); });
   discountInput.addEventListener("input", () => {
     if (!discountInput.value.includes("-")) formatMoneyInput(discountInput);
   });
@@ -401,7 +435,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
   bankSelect.addEventListener('change',()=>{bankOffer.innerHTML=offerOptions(chosenBank());document.querySelector('#quote-offer-field').hidden=!chosenBank();resetQuoteOffer();calculate();});
   bankOffer.addEventListener('change',()=>{resetQuoteOffer();calculate();});
   document.querySelector('#apply-bank-limit').addEventListener('click',()=>{selectedLoanPercentage=bankLoanLimit(chosenBank(),selectedCar().slug,form.elements.plate.value);delete downPaymentInput.dataset.customized;calculate();});
-  form.addEventListener("input", calculate);
+  form.addEventListener("input", event => { if(event.target!==carSelect)calculate(); });
   form.addEventListener("change", event => {
     if (event.target.matches('select,input[type="radio"],input[type="checkbox"]')) calculate();
   });

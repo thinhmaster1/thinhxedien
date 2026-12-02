@@ -1,0 +1,55 @@
+import {test,expect} from '@playwright/test';
+
+test('insurance gift and conversion are exclusive and follow the chosen model',async({page})=>{
+  await page.goto('quote.html');
+  const car=page.locator('#car-select'), offer=page.locator('#insurance-gift');
+  await expect(offer).toBeHidden();
+  await car.selectOption('limo-green');
+  const invoice=page.locator('#insurance-invoice-date');
+  await invoice.fill('2026-11-16');
+  await expect(offer).toBeDisabled();
+  await invoice.fill('2026-11-17');
+  await expect(offer).toBeEnabled();
+  const cash=page.locator('.payment-card.cash');
+  const total=async panel=>Number((await panel.locator('h3').innerText()).replace(/\D/g,''));
+  const cashBase=await total(cash);
+  await offer.selectOption('conversion');
+  expect(await total(cash)).toBe(cashBase-15000000);
+  await page.getByRole('tab',{name:'Trả góp',exact:true}).click();
+  const loan=page.locator('.payment-card.loan');
+  const converted=await total(loan);
+  await expect(loan.locator('.loan-note>b')).toContainText('581,400,000');
+  await expect(loan.locator('.fee-breakdown')).toContainText('8,208,000');
+  const image=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120202')).currentQuoteImageData());
+  expect(image.vehicleRows.some(row=>row.label.includes('Quy đổi') && row.value.includes('15,000,000'))).toBe(true);
+  await offer.selectOption('');
+  expect(await total(loan)).toBe(converted+2430000);
+  await offer.selectOption('gift');
+  await expect(loan.locator('.fee-breakdown')).toContainText('Tặng 2 năm');
+  await expect(loan.locator('.fee-breakdown')).not.toContainText('Quy đổi 2 năm');
+  expect(await total(loan)).toBe(converted+2430000-8388000);
+  await expect(loan.locator('.loan-note>b')).toContainText('594,150,000');
+  await page.locator('[name="plate"][value="yellow"]').check();
+  await expect(offer).toHaveValue('');
+  await expect(offer.locator('[value="gift"]')).toHaveJSProperty('disabled',true);
+  await invoice.fill('2026-12-31');
+  await offer.selectOption('conversion');
+  await expect(loan.locator('.loan-note>b')).toContainText('581,400,000');
+  await expect(loan.locator('.fee-breakdown')).toContainText('10,944,000');
+  await invoice.fill('2027-01-01');
+  await expect(offer).toBeDisabled();
+  await expect(offer).toHaveValue('');
+  await expect(loan.locator('.loan-note>b')).toContainText('594,150,000');
+  await invoice.fill('2026-12-02');
+  for(const [slug,amount] of [['herio-green','10,000,000'],['vf-5','10,000,000'],['vf-6','12,000,000'],['vf-8','18,000,000'],['mpv-7','15,000,000']]){
+    await car.selectOption(slug);
+    await expect(offer).toHaveValue('');
+    await expect(offer.locator('[value="conversion"]')).toContainText(amount);
+  }
+  await car.selectOption('vf-8-moi');
+  await expect(offer).toBeHidden();
+  await page.goto('policies.html');
+  await expect(page.locator('#insurance-gift-policy')).toContainText('18,000,000');
+  await expect(page.locator('#insurance-gift-policy')).toContainText('31/12/2026');
+  await expect(page.locator('#insurance-gift-policy')).toContainText('Biển vàng chỉ được quy đổi');
+});
