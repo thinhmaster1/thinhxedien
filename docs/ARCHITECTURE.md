@@ -21,7 +21,7 @@ Website tĩnh phục vụ trên GitHub Pages, dùng HTML, CSS và ES modules. pa
 
 Luồng dữ liệu: HTML tải module trang -> core tải JSON -> trang chọn xe/chính sách -> hàm tính toán/thành phần chung -> DOM. Báo giá PNG được dựng từ kết quả đang hiển thị trong js/pages/quote.js.
 
-CSS tải theo base.css -> components.css -> pages.css -> refinements.css -> premium.css. premium.css có thể ghi đè refinements.css; thay đổi cần kiểm tra cả cascade và dark mode.
+CSS tải theo base.css -> components.css -> pages.css -> refinements.css -> premium.css -> showroom-theme.css. Bảng màu navy, vàng đồng và nền giấy dùng chung nằm trong showroom-theme.css. Các trang báo giá và tính lãi tải CSS riêng sau lớp giao diện chung.
 
 Trang báo giá dùng quote-template.css; trang tính lãi dùng loan-template.css sau các CSS chung để đồng bộ navy–vàng. Phần kết quả trên giấy luôn sáng để khớp ảnh PNG; biểu mẫu vẫn theo giao diện sáng/tối. Hai chế độ xuất ảnh khoản vay giữ riêng: tóm tắt một ảnh và lịch chi tiết chia trang.
 

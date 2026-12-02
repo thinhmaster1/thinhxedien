@@ -1,0 +1,140 @@
+/* Shared showroom palette drawn from the quotation. Print templates stay independent. */
+@media screen {
+  :root {
+    --navy-cover: linear-gradient(125deg, #0c1c39, #1c447b);
+    --cover-text: #dce6f5;
+    --cover-gold: #efd18b;
+    --gold-line: #c6a255;
+    --gold-text: #755720;
+    --gold-panel: #f9f1dd;
+    --black: #142440;
+    --gray: #526178;
+    --blue: #21497e;
+    --blue-hover: #315d96;
+    --page-bg: #f8f6f0;
+    --soft: #eff3f8;
+    --line: #dce2eb;
+    --card-border: var(--line);
+    --card-border-hover: #bc9c52;
+    --brand-glow: #bd97421b;
+    --card-shadow: 0 10px 28px #1424400b;
+  }
+  html[data-theme="dark"] {
+    --gold-text: #efd18b;
+    --gold-panel: #30291e;
+    --blue: #a6c6f4;
+    --blue-hover: #c5daf7;
+    --surface: #13213a;
+    --page-bg: #0b1424;
+    --soft: #182842;
+    --line: #344663;
+    --card-border: var(--line);
+    --card-border-hover: #bc9c52;
+    --brand-glow: #c6a2551f;
+  }
+
+  html:root body .site-header {
+    background: #10233f;
+    color: #fff;
+    border-color: #364968;
+    border-bottom-color: var(--gold-line);
+  }
+  html:root body .site-header nav a { color: var(--cover-text); }
+  html:root body .site-header nav a:is(:hover,[aria-current="page"]) { color: var(--cover-gold); }
+  .site-header .v-mark, .site-footer .v-mark { color: #152640; background: #e8c978; box-shadow: none; }
+  html:root body .site-header :is(.theme-toggle,.nav-toggle) { color: #fff; background: #243b5c; }
+  html:root body .site-header .nav-toggle i { background: #fff; }
+  html:root body :is(.nav-cta,.consult-submit,.blue-button,.footer-call),
+  #print-all-prices {
+    background: #193a67;
+    color: #fff;
+    box-shadow: none;
+  }
+  html:root body :is(.consult-submit,.blue-button):hover,
+  #print-all-prices:hover { background: #254e81; }
+  html:root body :is(.nav-cta,.mobile-consult,.footer-call,.premium-hero .blue-button,.product-intro .blue-button,.local-hero .blue-button) {
+    color: #16243c;
+    background: #ebce88;
+    box-shadow: none;
+  }
+  html:root body :is(.nav-cta,.mobile-consult,.footer-call,.premium-hero .blue-button,.product-intro .blue-button,.local-hero .blue-button):hover { background: #f5dda6; }
+  html:root body :is(a,button,input,select,textarea,summary):focus-visible { outline-color: var(--gold-line); }
+
+  html:root body :is(.catalog-hero,.catalog-hero.premium-hero,.product-intro,.policy-hero,.compare-hero,.local-hero,.quote-hero) {
+    width: var(--page);
+    color: #fff;
+    background: var(--navy-cover);
+    border: 1px solid #2b466b;
+    border-bottom: 4px solid var(--gold-line);
+    border-radius: 26px;
+    box-shadow: var(--card-shadow);
+  }
+  html:root body :is(.catalog-hero.premium-hero,.product-intro) {
+    padding: clamp(24px,4vw,54px);
+    min-height: 0;
+    gap: clamp(22px,4vw,48px);
+  }
+  html:root body .catalog-hero.premium-hero { margin-top: 22px; }
+  html:root body .premium-hero h1 { font-size: clamp(2.2rem,4.5vw,3.8rem); }
+  .premium-hero h1 em { background: none; color: var(--cover-gold); }
+  html:root body :is(.catalog-hero,.catalog-hero.premium-hero,.product-intro,.policy-hero,.compare-hero,.local-hero,.quote-hero) h1 { color: #fff; }
+  html:root body :is(.catalog-hero,.product-intro,.policy-hero,.compare-hero,.quote-hero) p,
+  html:root body .local-hero > div p, html:root body .product-intro__offer { color: var(--cover-text); }
+  html:root body :is(.catalog-hero,.product-intro,.policy-hero,.compare-hero,.quote-hero,.local-hero) > div > span,
+  html:root body :is(.quote-hero,.compare-hero) > span, .premium-hero__visual > span { color: var(--cover-gold); }
+  html:root body :is(.premium-hero__actions,.product-intro__copy,.local-hero > div) a:not(.blue-button),
+  html:root body .premium-hero__visual > a { color: var(--cover-gold); }
+  .premium-hero dl > div { border-color: #ffffff39; }
+  html:root body .premium-hero :is(dt,dd) { color: var(--cover-text); }
+  .premium-hero > .premium-hero__visual, .product-intro__visual.is-thumbnail {
+    background: #ffffff10;
+    border-color: #ffffff3d;
+    box-shadow: none;
+    border-radius: 18px;
+  }
+  .premium-hero__visual.is-photo img { height: auto; aspect-ratio: 16 / 9; }
+  .premium-hero__visual > a { border-color: #ffffff39; }
+
+  .category-heading > span, .section-title > span, .policy-heading > span,
+  .car-summary-heading > div > span, .vehicle-card .pill { color: var(--gold-text); }
+  .vehicle-card .pill { background: var(--gold-panel); }
+  .vehicle-card .vehicle-card__price {
+    width: fit-content;
+    padding: 8px 12px;
+    background: var(--gold-panel);
+    border-radius: 9px;
+  }
+  .vehicle-card .vehicle-card__price strong { color: var(--black); font-variant-numeric: tabular-nums; }
+  .vehicle-card__image, .tone-soft .vehicle-card__image { background: var(--soft); }
+  html:root body :is(.policy-card,.selector-card,.metric-card,.car-summary-section,.price-table-wrap,.quote-form,.loan-form) { border-radius: 16px; }
+  .car-summary-facts > div:nth-child(3n+1), .metric-band .metric-card:first-child { background: var(--gold-panel); }
+  html:root body #insurance-gift-policy { border-top: 3px solid var(--gold-line); }
+  html:root body #insurance-gift-policy ul { padding-inline-start: 1.25rem; color: var(--gray); }
+  html:root body #insurance-gift-policy li::marker { color: var(--gold-text); }
+  html:root body :is(.future-green-policy,.fuel-results) { background: var(--navy-cover); }
+  .future-green-policy__head > div > span, .future-green-policy__head aside > span { color: var(--cover-gold); }
+  html:root body :is(.fuel-toggle label > span,.fuel-toggle span > i,.fuel-form label > div,.free-charge-note,.selector-card > button,.version-toggle i) {
+    background: var(--soft);
+    color: var(--black);
+    border-color: var(--line);
+  }
+  html:root body .fuel-toggle input:checked + span { background: var(--gold-panel); border-color: var(--gold-line); }
+  html:root body .fuel-toggle input:checked + span :is(i,em) { background: #193a67; color: #fff; }
+  html:root body .free-charge-note:has(input:checked) { background: var(--gold-panel); border-color: var(--gold-line); }
+  html:root body .price-table thead th { background: #17345b; color: #fff; border-color: #3e5475; }
+  html:root body :is(.site-footer,.site-footer__cta) { background: #10233f; color: #fff; border-color: #415779; }
+  html:root body .site-footer__cta { background: var(--navy-cover); border-top: 3px solid var(--gold-line); }
+  html:root body .site-footer :is(.site-footer__cta span,.site-footer__column > span) { color: var(--cover-gold); }
+  html:root body .site-footer :is(.site-footer__brand p,.site-footer__column p,.site-footer__column a,.site-footer__bottom small) { color: var(--cover-text); }
+  html:root body .site-footer .footer-map { background: #ffffff12; color: #fff; border-color: #63799a; }
+
+  @media (max-width: 980px) {
+    html:root body .catalog-hero.premium-hero { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (max-width: 780px) {
+    html:root body .site-header #primary-navigation { background: #10233f; border-color: #415779; }
+    html:root body .site-header #primary-navigation a { color: var(--cover-text); border-color: #415779; }
+    html:root body :is(.catalog-hero,.catalog-hero.premium-hero,.product-intro,.policy-hero,.compare-hero,.local-hero,.quote-hero) { border-radius: 19px; }
+    html:root body .catalog-hero.premium-hero { margin-top: 18px; }
+  }
+}
