@@ -1,9 +1,10 @@
+import {bindMoneyEditing} from '../money-editing.js?v=2026120204';
 import { decorateQuote,loadQuoteImage,renderQuoteImage } from '../quote-presentation.js?v=2026120103';
 import {showQuoteLoanPreview} from '../quote-loan-preview.js?v=2026120103';
 import {loadBankLoans,bankById,offerById,bankOptions,offerOptions,bankGuidance,bankLoanLimit,offerDescription,bankSourceLabel} from '../bank-loans.js?v=2026120102';
-import { esc, fail, formatMoneyInput, loadCars, loadPromotions, money, moneyInputValue } from "../core.js?v=2026091903";
+import { esc, fail, loadCars, loadPromotions, money } from "../core.js?v=2026091903";
 import { applySeo, mountSiteShell } from "../components.js?v=2026100501";
-import { applyTotalDiscount, downPaymentForLoanPercentage, manualDiscountLimit, percentagePromotionDiscount, physicalInsuranceQuote, rollingCostsTotal, tieredPromotionRate, validateManualDiscount, vehiclePriceBeforePromotions } from "../quote-calculator.js?v=2026112601";
+import { applyTotalDiscount, downPaymentForLoanPercentage, manualDiscountLimit, percentagePromotionDiscount, physicalInsuranceQuote, rollingCostsTotal, tieredPromotionRate, validateManualDiscount, vehiclePriceBeforePromotions } from "../quote-calculator.js?v=2026120204";
 
 applySeo({ title: "Lập báo giá VinFast | Thịnh Xe Điện", canonical: "https://thinhmaster1.github.io/thinhxedien/quote.html" });
 let robotsMeta = document.head.querySelector('meta[name="robots"]');
@@ -146,7 +147,7 @@ async function downloadQuoteImage(car, paymentMode) {
   }
 }
 
-Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotions,bankData]) => {
+Promise.all([loadCars(),loadPromotions(),loadBankLoans().catch(()=>({banks:[]}))]).then(([cars,promotions,bankData]) => {
   const quoteCars = [...cars].sort((a,b) => a.price - b.price);
   const root = document.querySelector("#quote-root");
   root.innerHTML = `<section class="quote-hero"><span>CÔNG CỤ BÁO GIÁ</span><h1>Lập báo giá VinFast.</h1><p>Chọn xe, phiên bản, màu sắc và thông tin đăng ký để xem ngay chi phí dự kiến theo hai phương thức thanh toán.</p></section>
@@ -160,38 +161,8 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     </form><aside class="quote-results" id="quote-results"></aside></section>`;
 
   const form = document.querySelector("#quote-form");
-  form.insertAdjacentHTML('beforeend',`<fieldset id="quote-note-fields"><legend>Ghi chú & giảm trên tổng</legend><label><span>Ghi chú</span><select id="total-discount-note"><option value="Giảm trên tổng thanh toán">Giảm trên tổng thanh toán</option></select></label><label><span>Thêm ghi chú mới</span><input id="new-total-discount-note" type="text" maxlength="80" placeholder="Nhập nội dung ghi chú"></label><button type="button" id="add-total-discount-note" class="blue-button">Thêm vào danh sách</button><small id="total-note-status" role="status"></small><label><span>Số tiền giảm trên tổng</span><div class="money-input"><input id="total-discount" type="text" inputmode="numeric" placeholder="0" aria-describedby="total-discount-error"><i>₫</i></div><small id="total-discount-error" class="field-validation" role="status"></small></label><p class="promotion-help">Trừ vào tổng trả thẳng hoặc thanh toán ban đầu khi trả góp. Không đổi giá xe, bảo hiểm hay dư nợ vay. Ghi chú mới chỉ lưu trong phiên trang đang mở.</p></fieldset>`);
+  form.insertAdjacentHTML('beforeend',`<fieldset id="quote-note-fields"><legend>Giảm trên tổng thanh toán</legend><label><span>Số tiền giảm trên tổng</span><div class="money-input"><input id="total-discount" type="text" inputmode="numeric" placeholder="0" aria-describedby="total-discount-error"><i>₫</i></div><small id="total-discount-error" class="field-validation" role="status"></small></label><p class="promotion-help">Trừ vào tổng trả thẳng hoặc thanh toán ban đầu khi trả góp. Không đổi giá xe, bảo hiểm hay dư nợ vay.</p></fieldset>`);
   const totalDiscountInput=document.querySelector('#total-discount');
-  const totalNoteSelect=document.querySelector('#total-discount-note');
-  document.querySelector('#new-total-discount-note').addEventListener('keydown',event=>{
-    if (event.key==='Enter') {event.preventDefault();document.querySelector('#add-total-discount-note').click();}
-  });
-  document.querySelector('#add-total-discount-note').addEventListener('click',()=>{
-    const field=document.querySelector('#new-total-discount-note');
-    const value=field.value.trim();
-    if (!value) {document.querySelector('#total-note-status').textContent='Vui lòng nhập nội dung ghi chú.';return;}
-    if (![...totalNoteSelect.options].some(option=>option.value===value)) totalNoteSelect.add(new Option(value,value));
-    totalNoteSelect.value=value;field.value='';
-    document.querySelector('#total-note-status').textContent='Đã chọn ghi chú mới.';
-    calculate();
-  });
-  const formatTotalDiscount=()=>{
-    const parsed=applyTotalDiscount(totalDiscountInput.value,Number.MAX_SAFE_INTEGER);
-    if (totalDiscountInput.value.trim() && !parsed.error) {
-      totalDiscountInput.value=String(parsed.value);formatMoneyInput(totalDiscountInput);
-    }
-  };
-  // Do not insert grouping commas while editing: the next digit would turn
-  // "1,000" into the invalid partial string "1,0000".
-  totalDiscountInput.addEventListener('focus',()=>{
-    const parsed=applyTotalDiscount(totalDiscountInput.value,Number.MAX_SAFE_INTEGER);
-    if (totalDiscountInput.value.trim() && !parsed.error) {
-      const raw=totalDiscountInput.value;
-      totalDiscountInput.value=raw.replace(/[.,]/g,'');
-      totalDiscountInput.select();
-    }
-  });
-  totalDiscountInput.addEventListener('blur',formatTotalDiscount);
   const carSelect = document.querySelector("#car-select");
   const versionSelect = document.querySelector("#version-select");
   const colorSelect = document.querySelector("#color-select");
@@ -211,9 +182,28 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
   const loanOptions = document.querySelector("#loan-quote-options");
   loanOptions.insertAdjacentHTML('afterbegin',`<section class="bank-picker" aria-label="Ngân hàng và gói vay"><label><span>Ngân hàng / đối tác</span><select id="quote-bank">${bankOptions(bankData)}</select></label><label id="quote-offer-field" hidden><span>Gói lãi suất</span><select id="quote-bank-offer"></select></label><p id="quote-bank-guidance" class="bank-guidance"></p><p id="quote-bank-warning" class="bank-warning" role="status"></p><button id="apply-bank-limit" type="button" hidden>Áp dụng tỷ lệ vay theo bảng</button><p class="bank-source">Tham khảo bảng do người dùng cung cấp · rà soát 01/12/2026. Điều kiện thực tế theo phê duyệt đối tác.</p></section>`);
   const bankSelect=document.querySelector('#quote-bank');
-  loanOptions.querySelector('.bank-source').textContent=bankSourceLabel(bankData);
+  loanOptions.querySelector('.bank-source').textContent=bankData.banks.length ? bankSourceLabel(bankData) : 'Chưa tải được bảng ngân hàng. Vẫn có thể báo giá hoặc tự nhập lãi suất.';
   const bankOffer=document.querySelector('#quote-bank-offer');
-  bankOffer.closest('label').insertAdjacentHTML('afterend',`<label id="quote-bank-rate-field" hidden><span>Lãi suất đã được tư vấn (%/năm)</span><input id="quote-bank-rate" type="number" min="0" max="100" step="any" placeholder="Nhập lãi suất cụ thể"></label><label id="quote-fixed-field" hidden><span>Thời gian cố định (tháng)</span><input id="quote-fixed-months" type="number" min="0" max="360" step="1" value="12"></label><label id="quote-floating-field"><span>Lãi sau ưu đãi tham khảo (%/năm)</span><input id="quote-floating-rate" type="number" min="0" max="100" step="any" placeholder="Chưa có thông tin — có thể để trống"><small>Để trống sẽ chỉ tính kỳ đầu, không tự giả định lãi sau ưu đãi.</small></label>`);
+  if(!bankData.banks.length){
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.textContent='Tải lại danh sách bên cho vay';
+    const source=loanOptions.querySelector('.bank-source');
+    source.after(retry);
+    retry.addEventListener('click',async()=>{
+      retry.disabled=true;
+      try {
+        bankData=await loadBankLoans();
+        bankSelect.innerHTML=bankOptions(bankData);
+        source.textContent=bankSourceLabel(bankData);
+        bankSelect.focus();
+        retry.remove();
+      }catch{
+        source.textContent='Vẫn chưa tải được bảng ngân hàng. Bạn có thể tiếp tục tự nhập lãi suất.';
+      }finally{retry.disabled=false;}
+    });
+  }
+  bankOffer.closest('label').insertAdjacentHTML('afterend',`<label id="quote-bank-rate-field" hidden><span>Lãi suất đã được tư vấn (%/năm)</span><input id="quote-bank-rate" type="number" min="0" max="100" step="any" placeholder="Nhập lãi suất cụ thể" aria-describedby="quote-rate-error"><small id="quote-rate-error" role="status"></small></label><label id="quote-fixed-field" hidden><span>Thời gian cố định (tháng)</span><input id="quote-fixed-months" type="number" min="0" max="360" step="1" value="12"></label><label id="quote-floating-field"><span>Lãi sau ưu đãi tham khảo (%/năm)</span><input id="quote-floating-rate" type="number" min="0" max="100" step="any" placeholder="Chưa có thông tin — có thể để trống"><small>Để trống sẽ chỉ tính kỳ đầu, không tự giả định lãi sau ưu đãi.</small></label>`);
   const quotedRate=document.querySelector('#quote-bank-rate');
   const quotedFixed=document.querySelector('#quote-fixed-months');
   const quotedFloating=document.querySelector('#quote-floating-rate');
@@ -327,11 +317,14 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     const loanRollingCosts = rollingCostsTotal(fixedFees,physical);
     const cashBeforeTotalDiscount = vehicleValue + cashRollingCosts;
     const customDownPayment = downPaymentInput.dataset.customized === "true";
-    const requestedDownPayment = moneyInputValue(downPaymentInput.value);
+    const parsedDownPayment = applyTotalDiscount(downPaymentInput.value,vehicleValue);
+    const downError = customDownPayment && parsedDownPayment.error;
+    downPaymentInput.setAttribute('aria-invalid',String(Boolean(downError)));
+    const requestedDownPayment = parsedDownPayment.value;
     const { downPayment,remainingLoan,downPaymentPercentage,loanPercentage } = quoteLoanBreakdown(vehicleValue,customDownPayment ? requestedDownPayment : null,selectedLoanPercentage ?? 85);
-    if (!customDownPayment || requestedDownPayment > vehicleValue) {
+    if (!customDownPayment) {
       downPaymentInput.value = String(downPayment);
-      formatMoneyInput(downPaymentInput);
+      downPaymentInput.value = new Intl.NumberFormat('en-US').format(downPayment);
     }
     const loanBeforeTotalDiscount = downPayment + loanRollingCosts;
     const cashConversion = Math.min(requestedConversion,cashBeforeTotalDiscount);
@@ -348,8 +341,8 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     document.querySelector('#total-discount-error').textContent=activeAdjustment.error;
     const conversionRow = amount => requestedConversion ? feeRow('Quy đổi 2 năm bảo hiểm vật chất',-amount,amount<requestedConversion ? `Ưu đãi ${money(requestedConversion)}, tối đa bằng số tiền phải trả.` : 'Giảm trên tổng thanh toán · Chương trình 2026.11') : '';
     const totalDiscountRows=(adjustment,before)=>adjustment.value
-      ? `${feeSubtotal('Tổng trước giảm',before)}${feeRow('Giảm trên tổng thanh toán',-adjustment.value,totalNoteSelect.value)}`
-      : totalNoteSelect.selectedIndex>0 ? `<div class="quote-note-row"><span>Ghi chú<small>${esc(totalNoteSelect.value)}</small></span></div>` : '';
+      ? `${feeSubtotal('Tổng trước giảm',before)}${feeRow('Giảm trên tổng thanh toán',-adjustment.value,"")}`
+      : '';
     const downPaymentPercentageText = formatPercentage(downPaymentPercentage);
     const loanPercentageText = formatPercentage(loanPercentage);
     const bank=chosenBank(),offer=chosenOffer(),bankLimit=bankLoanLimit(bank,car.slug,plate);
@@ -357,7 +350,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     const bankWarning=bank && loanPercentage>bankLimit+0.0001 ? `Tỷ lệ vay ${loanPercentageText}% cao hơn mức ${bankLimit}% trong bảng của ${bank.name}. Cần tăng trả trước hoặc xác nhận ngoại lệ với đối tác.` : '';
     document.querySelector('#quote-bank-warning').textContent=bankWarning;
     document.querySelector('#apply-bank-limit').hidden=!bankWarning;
-    downPaymentNote.textContent = `Trả trước ${downPaymentPercentageText}% · khoản vay dự kiến ${loanPercentageText}% giá trị xe.`;
+    downPaymentNote.textContent = downError ? 'Nhập số tiền trả trước nguyên, từ 0 đến giá xe.' : `Trả trước ${downPaymentPercentageText}% · khoản vay dự kiến ${loanPercentageText}% giá trị xe.`;
     loanPercentageButtons.forEach(button => button.setAttribute("aria-pressed",String(!customDownPayment && Number(button.dataset.loanPercentage) === selectedLoanPercentage)));
     const customer = document.querySelector("#customer-name").value.trim();
     const customerPhone = document.querySelector("#customer-phone").value.trim();
@@ -371,7 +364,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     document.querySelector("#download-quote-image").addEventListener("click", () => downloadQuoteImage(car,paymentMode));
     document.querySelector('.payment-card.cash .fee-breakdown').insertAdjacentHTML('beforeend',conversionRow(cashConversion)+totalDiscountRows(cashAdjustment,cashAfterConversion));
     document.querySelector('.payment-card.loan .fee-breakdown').insertAdjacentHTML('beforeend',conversionRow(loanConversion)+totalDiscountRows(loanAdjustment,loanAfterConversion));
-    document.querySelector('#download-quote-image').disabled=Boolean(activeAdjustment.error);
+    document.querySelector('#download-quote-image').disabled=Boolean(activeAdjustment.error || manualDiscountValidation.error || (paymentMode==='loan' && downError));
     if (pendingColorPrice) {
       document.querySelector(".quote-disclaimer").append(` Báo giá tạm tính CHƯA BAO GỒM phụ phí màu ${color}; giá xe, ưu đãi, bảo hiểm và khoản vay sẽ được tính lại khi có phụ phí chính thức.`);
     }
@@ -381,9 +374,17 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
       summary.textContent=`Tỷ lệ vay tối đa theo bảng của ${bank.name} là ${bankLimit}%. ${bankWarning}`;
       document.querySelector('.payment-card.loan').append(summary);
     }
-    const annualRate=offer?.annualRate ?? (quotedRate.value.trim() ? Number(quotedRate.value) : null);
+    const enteredRate = quotedRate.value.trim() ? Number(quotedRate.value) : null;
+    const outsideOffer = offer?.rateMin!=null && enteredRate!==null && (enteredRate<offer.rateMin || enteredRate>offer.rateMax);
+    quotedRate.setAttribute('aria-invalid',String(outsideOffer));
+    if(paymentMode==='loan' && outsideOffer)document.querySelector('#download-quote-image').disabled=true;
+    document.querySelector('#quote-rate-error').textContent = outsideOffer ? `Nhập lãi trong khoảng ${offer.rateMin}–${offer.rateMax}% hoặc chọn tự nhập.` : '';
+    const annualRate=offer?.annualRate ?? (outsideOffer ? null : enteredRate);
     const fixedMonths=offer?.fixedMonths ?? (quotedFixed.value.trim() ? Number(quotedFixed.value) : NaN);
     const floatingAnnualRate=quotedFloating.value.trim() && !offer?.fullTerm ? Number(quotedFloating.value) : null;
+    const invalidRate = [annualRate,floatingAnnualRate].some(rate=>rate!==null && (!Number.isFinite(rate) || rate<0 || rate>100));
+    const invalidFixed = !offer?.fullTerm && (!Number.isInteger(fixedMonths) || fixedMonths<0 || fixedMonths>360);
+    if(paymentMode==='loan' && remainingLoan && (invalidRate || invalidFixed))document.querySelector('#download-quote-image').disabled=true;
     document.querySelector('#quote-results').quoteLoanPreview=paymentMode==='loan' ? showQuoteLoanPreview({
       bankName:bank?.name || 'Tự nhập',description:offer ? offerDescription(offer) : `Lãi tự nhập ${annualRate ?? 'chưa có'}%/năm · cố định ${fixedMonths} tháng`,
       principal:remainingLoan,downPayment,initialPayment:loanTotal,rollingCosts:loanRollingCosts,reduction:loanConversion+loanAdjustment.value,loanPercentage,
@@ -400,27 +401,50 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
       params.set('floating',floatingAnnualRate===null ? '' : String(floatingAnnualRate));
       scheduleLink.href=`loan.html?${params}`;
     }
+    const result = document.querySelector('#quote-results');
+    const switcher = result.querySelector('.payment-switch');
+    for(const tab of switcher.querySelectorAll('[role="tab"]')){
+      const mode=tab.dataset.paymentMode;
+      const panel=result.querySelector(`[data-payment-panel="${mode}"]`);
+      tab.id=`quote-tab-${mode}`;
+      panel.id=`quote-panel-${mode}`;
+      tab.setAttribute('aria-controls',panel.id);
+      tab.tabIndex=mode===paymentMode ? 0 : -1;
+      panel.setAttribute('role','tabpanel');
+      panel.setAttribute('aria-labelledby',tab.id);
+    }
+    result.prepend(switcher);
+    const summary = document.createElement('p');
+    summary.className = 'quote-quick-total';
+    summary.textContent = result.querySelector('#download-quote-image').disabled ? 'Kiểm tra các ô báo lỗi trước khi tải báo giá.' : paymentMode==='cash' ? `Tổng trả thẳng: ${money(cashTotal)}` : `Thanh toán ban đầu: ${money(loanTotal)}`;
+    switcher.after(summary);
+    switcher.addEventListener('keydown',event=>{
+      if(!['ArrowRight','ArrowLeft','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      const target = event.key==='Home' ? 'cash' : event.key==='End' ? 'loan' : paymentMode==='cash' ? 'loan' : 'cash';
+      switcher.querySelector(`[data-payment-mode="${target}"]`).click();
+      document.getElementById(`quote-tab-${target}`).focus({preventScroll:true});
+    });
     loanOptions.hidden = paymentMode !== "loan";
-    document.querySelectorAll("[data-payment-mode]").forEach(button => button.addEventListener("click", () => {
+    document.querySelectorAll("[data-payment-mode]").forEach(button => button.addEventListener("click", event => {
+      const keyboard = document.activeElement===button;
       paymentMode = button.dataset.paymentMode;
       calculate();
+      if(keyboard)document.querySelector(`[data-payment-mode="${paymentMode}"]`).focus({preventScroll:true});
       loanOptions.hidden = paymentMode !== "loan";
       document.querySelectorAll("[data-payment-mode]").forEach(item => item.setAttribute("aria-selected",String(item.dataset.paymentMode === paymentMode)));
       document.querySelectorAll("[data-payment-panel]").forEach(panel => { panel.hidden = panel.dataset.paymentPanel !== paymentMode; });
-      if (paymentMode === "loan" && matchMedia("(max-width: 980px)").matches) {
+      if (event.detail && paymentMode === "loan" && matchMedia("(max-width: 980px)").matches) {
         requestAnimationFrame(() => loanOptions.scrollIntoView({ behavior:"smooth", block:"center" }));
       }
     }));
   }
 
   carSelect.addEventListener("change", () => { insuranceSelect.value=''; updateOptions(); calculate(); });
-  discountInput.addEventListener("input", () => {
-    if (!discountInput.value.includes("-")) formatMoneyInput(discountInput);
-  });
+  for(const field of [discountInput,downPaymentInput,totalDiscountInput])bindMoneyEditing(field);
   downPaymentInput.addEventListener("input", () => {
     selectedLoanPercentage = null;
     downPaymentInput.dataset.customized = "true";
-    formatMoneyInput(downPaymentInput);
   });
   downPaymentInput.addEventListener("blur", () => {
     if (downPaymentInput.value) return;

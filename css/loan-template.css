@@ -48,3 +48,19 @@
     .loan-page .loan-eyebrow { letter-spacing:.1em; font-size:.7rem; }
   }
 }
+
+@media screen {
+  .loan-page .loan-form .loan-field-error { color: #a42537; }
+  html[data-theme="dark"] .loan-page .loan-form .loan-field-error { color: #ffaaa3; }
+  .loan-page .loan-form .loan-field-error:empty { display: none; }
+  .loan-page .loan-schedule__heading > p { color: var(--gray); }
+  @media (min-width: 1100px) {
+    .loan-page .loan-stage-payments { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .loan-page .loan-stage-payments > div { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 900px) {
+    .loan-page .loan-schedule__heading { display: block; }
+    .loan-page .loan-schedule__heading > div { display: none; }
+    .loan-page .loan-schedule__heading > p { text-align: left; }
+  }
+}

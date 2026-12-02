@@ -40,11 +40,9 @@ Chương trình bảo hiểm 2026.11 áp dụng theo ngày xuất hóa đơn t�
 
 Giao diện 01/12/2026 dùng mẫu giấy navy–vàng, ảnh dòng xe, ba thẻ tổng quan và các nhóm giá xe/lăn bánh/tổng thanh toán; trả góp bổ sung vốn đối ứng và dư nợ theo phương thức đang chọn. Không lấy số tiền, phí, chính sách quà tặng hoặc ngân hàng từ ảnh mẫu. Ảnh xe là ảnh minh họa của dòng xe, không cam kết đúng màu đã chọn. PNG dựng theo cùng dữ liệu kết quả và tải ảnh xe nội bộ, có dự phòng khi ảnh không tải được.
 
-### Ghi chú và giảm trên tổng thanh toán
+### Giảm trên tổng thanh toán
 
-Dropdown ghi chú có thể thêm lựa chọn mới (tối đa 80 ký tự, chỉ trong phiên trang hiện tại). Khoản giảm riêng này áp dụng sau cùng: trả thẳng trừ khỏi giá xe + lăn bánh; trả góp trừ khỏi trả trước + lăn bánh. Không thay đổi giá xe sau ưu đãi, cơ sở bảo hiểm, trả trước theo giá xe hoặc dư nợ vay. PNG lấy đúng dòng giảm, ghi chú và tổng của phương thức đang chọn. Khoản âm/sai định dạng/vượt tổng phương thức đang chọn bị báo lỗi, không áp dụng và khóa xuất ảnh; đổi phương thức tính và kiểm tra lại.
-
-Sửa 26/11/2026: ghi chú không có khoản giảm chỉ hiện nội dung, không hiện -0đ hoặc tổng trước giảm. Số tiền giảm trên tổng nhận chữ số liền, nhóm hàng nghìn bằng dấu chấm hoặc dấu phẩy nhất quán; không nhận số lẻ hay trộn dấu. Không chèn dấu phân cách khi đang gõ; chỉ định dạng lúc rời ô. Khi quay lại ô, số hợp lệ trở về chữ số liền để sửa tiếp, tránh lỗi 1,0000 khi gõ từ 10000 trở lên. Ghi chú dài không có khoảng trắng được ngắt dòng cả trên giao diện và PNG.
+Khoản giảm nhập riêng được trừ sau quy đổi bảo hiểm, trên tổng trả thẳng hoặc số tiền thanh toán ban đầu. Biểu mẫu và PNG dùng nhãn cố định. Khi nhập tiền, có thể dùng chữ số liền hoặc dấu chấm hay dấu phẩy phân nhóm nghìn nhất quán. Giao diện chỉ định dạng khi rời ô. Giá trị sai được báo ngay cạnh ô và các lỗi ảnh hưởng đến phương án đang chọn khóa tải ảnh.
 
 Vay nhanh 75/80/85% giá xe sau ưu đãi; mặc định 85%. Trả trước = giá xe × (100 - tỷ lệ vay)/100, làm tròn đồng. Nhập thủ công được giới hạn từ 0 đến toàn bộ giá xe.
 

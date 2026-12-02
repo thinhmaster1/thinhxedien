@@ -1,5 +1,6 @@
+import {bindMoneyEditing} from '../money-editing.js?v=2026120204';
 import { applySeo, mountSiteShell } from '../components.js?v=2026100501';
-import { formatMoneyInput, money } from '../core.js?v=2026091903';
+import { money } from '../core.js?v=2026091903';
 import { calculateDecliningBalanceSchedule } from '../loan-calculator.js?v=2026120103';
 import { createLoanImages } from '../loan-image.js?v=2026120102';
 import { createLoanScheduleImages } from '../loan-schedule-image.js?v=2026120102';
@@ -44,8 +45,12 @@ const params=new URLSearchParams(location.search);
 const transferred = params.get('amount');
 if (transferred !== null) amountInput.value = transferred;
 if(params.has('years'))input('years').value=params.get('years');
-const validAmountSyntax = value => /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value.trim());
-if (validAmountSyntax(amountInput.value)) formatMoneyInput(amountInput);
+const validAmountSyntax = value => /^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d{3})+)$/.test(value.trim());
+if(validAmountSyntax(amountInput.value)){
+  const initialAmount=Number(amountInput.value.replace(/[.,]/g,''));
+  if(Number.isSafeInteger(initialAmount))amountInput.value=new Intl.NumberFormat('en-US').format(initialAmount);
+}
+bindMoneyEditing(amountInput);
 
 function clearResults(message) {
   currentPlan=null;
@@ -61,6 +66,14 @@ function clearResults(message) {
   return false;
 }
 
+for(const id of ['amount','rate','floating-rate','fixed-months','years']){
+  const field=input(id);
+  const message=document.createElement('small');
+  message.className='loan-field-error';
+  message.id=`${field.id}-error`;
+  field.setAttribute('aria-describedby',message.id);
+  field.closest('label').append(message);
+}
 function calculate() {
   invalidateImages();
   const bank=chosenBank(),offer=chosenOffer();
@@ -73,7 +86,7 @@ function calculate() {
   if(serviceAnnualRate){const th=document.createElement('th');th.scope='col';th.className='service-fee-heading';th.textContent='Phí PDV';table.insertBefore(th,table.children[5]);}
   const fields = [amountInput,input('rate'),input('floating-rate'),input('fixed-months'),input('years')];
   fields.forEach(field => field.setAttribute('aria-invalid','false'));
-  const principal = Number(amountInput.value.replaceAll(',',''));
+  const principal = Number(amountInput.value.replace(/[.,]/g,''));
   document.body.classList.toggle('is-large-loan',Number.isFinite(principal) && principal>=1e10);
   const annualRate = Number(input('rate').value);
   let floatingAnnualRate = Number(input('floating-rate').value);
@@ -83,12 +96,17 @@ function calculate() {
   if(fixedMonths===months && !input('floating-rate').value.trim())floatingAnnualRate=annualRate;
   const invalid = [
     !validAmountSyntax(amountInput.value) || !Number.isSafeInteger(principal) || principal <= 0 || principal > 1e12,
-    !input('rate').value.trim() || !Number.isFinite(annualRate) || annualRate < 0 || annualRate > 100,
+    !input('rate').value.trim() || !Number.isFinite(annualRate) || annualRate < 0 || annualRate > 100 || (offer?.rateMin!=null && (annualRate<offer.rateMin || annualRate>offer.rateMax)),
     fixedMonths<months && (!input('floating-rate').value.trim() || !Number.isFinite(floatingAnnualRate) || floatingAnnualRate < 0 || floatingAnnualRate > 100),
     !input('fixed-months').value.trim() || !Number.isInteger(fixedMonths) || fixedMonths < 0 || fixedMonths > months,
     !input('years').value.trim() || !Number.isInteger(years) || years < 1 || years > 30
   ];
-  invalid.forEach((bad,index) => fields[index].setAttribute('aria-invalid',String(bad)));
+  const messages=['Nhập số tiền nguyên từ 1đ đến 1.000 tỷ.',offer?.rateMin!=null ? `Nhập mức ${offer.rateMin}–${offer.rateMax}% hoặc chọn tự nhập.` : 'Nhập lãi từ 0 đến 100%.','Nhập lãi thả nổi từ 0 đến 100%.','Số tháng ưu đãi phải nằm trong kỳ hạn vay.','Nhập kỳ hạn từ 1 đến 30 năm nguyên.'];
+  invalid.forEach((bad,index) => {
+    const field=fields[index];
+    field.setAttribute('aria-invalid',String(bad));
+    field.closest('label').querySelector('.loan-field-error').textContent=bad ? messages[index] : '';
+  });
   if (invalid.some(Boolean)) return clearResults('Vui lòng kiểm tra ô đánh dấu: tiền vay từ 1đ đến 1.000 tỷ; lãi 0–100%; thời hạn 1–30 năm nguyên; ưu đãi từ 0 đến tổng số tháng vay.');
   let schedule;
   try { schedule = calculateDecliningBalanceSchedule({principal,annualRate,floatingAnnualRate,months,fixedMonths,serviceAnnualRate}); }
@@ -115,7 +133,7 @@ function calculate() {
   scheduleButton.disabled = false;
   return true;
 }
-amountInput.addEventListener('input',()=> { if (validAmountSyntax(amountInput.value)) formatMoneyInput(amountInput); });
+
 function applyBankOffer() {
   const offer=chosenOffer();
   if(offer){
@@ -126,7 +144,8 @@ function applyBankOffer() {
     input('floating-rate').value='';
     input('floating-rate').placeholder=offer.fullTerm ? 'Không áp dụng' : 'Nhập lãi sau ưu đãi để dự tính';
   }
-  input('fixed-months').readOnly=Boolean(offer?.fullTerm);
+  input('fixed-months').readOnly=Boolean(offer);
+  input('rate').readOnly=Boolean(offer && offer.annualRate!==null);
   input('floating-rate').disabled=Boolean(offer?.fullTerm);
   calculate();
 }
@@ -177,6 +196,6 @@ if(bankById(bankData,params.get('bank'))){
   document.querySelector('#loan-offer-field').hidden=false;applyBankOffer();
 }else calculate();
 for(const [key,id] of [['rate','rate'],['fixed','fixed-months'],['floating','floating-rate']]) {
-  if(params.has(key) && !(key==='fixed' && chosenOffer()?.fullTerm))input(id).value=params.get(key);
+  if(params.has(key) && !input(id).readOnly && !input(id).disabled)input(id).value=params.get(key);
 }
 calculate();

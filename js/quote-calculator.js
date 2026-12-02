@@ -47,7 +47,9 @@ export function validateManualDiscount(input, maximumDiscount) {
   const raw = String(input ?? "").trim();
   const maximum = Math.max(0,Number(maximumDiscount) || 0);
   if (raw.includes("-")) return { value:0, error:"Giảm giá thêm không được là số âm." };
-  const value = Math.max(0,Number(raw.replace(/[^\d]/g,"")) || 0);
+  const parsed = applyTotalDiscount(raw,Number.MAX_SAFE_INTEGER);
+  if (parsed.error) return {value:0,error:"Giảm giá thêm phải là số tiền nguyên hợp lệ."};
+  const value = parsed.value;
   if (value > maximum) return { value:0, error:`Giảm giá thêm không được vượt quá ${new Intl.NumberFormat("en-US").format(maximum)} ₫.` };
   return { value, error:"" };
 }

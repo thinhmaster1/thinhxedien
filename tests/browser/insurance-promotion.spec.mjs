@@ -22,7 +22,7 @@ test('insurance gift and conversion are exclusive and follow the chosen model',a
   await expect(loan.locator('.loan-note>b')).toContainText('594,150,000');
   await expect(loan.locator('.fee-breakdown')).toContainText('8,388,000');
   await expect(page.locator('#loan-down-payment')).toHaveValue('104,850,000');
-  const image=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120203')).currentQuoteImageData());
+  const image=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120204')).currentQuoteImageData());
   expect(image.paymentRows.some(row=>row.label.includes('Quy đổi') && row.value.includes('-15,000,000'))).toBe(true);
   expect(image.vehicleRows.some(row=>row.label.includes('Quy đổi'))).toBe(false);
   expect(image.loan.preview.initialNote).toContain('15,000,000');

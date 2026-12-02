@@ -14,7 +14,7 @@ test('quote template follows current values and selected model',async({page})=>{
   await page.getByRole('tab',{name:'Trả góp',exact:true}).click();
   await expect(page.locator('.quote-loan-downpayment')).toBeVisible();
   await expect(page.locator('.payment-card.loan>h3')).toHaveAttribute('data-caption','THANH TOÁN BAN ĐẦU');
-  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120203')).currentQuoteImageData());
+  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120204')).currentQuoteImageData());
   expect(data.presentation.vehiclePrice).toContain('664,000,000');
   expect(data.presentation.paymentMode).toBe('loan');
   expect(data.presentation.imageSrc).toContain('public/cars/');
