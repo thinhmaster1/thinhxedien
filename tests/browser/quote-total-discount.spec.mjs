@@ -21,7 +21,7 @@ test('editable note dropdown and total-only reduction',async ({page})=>{
   await expect(page.locator('.loan-note > b')).toContainText('159,800,000');
   await expect(page.locator('#loan-down-payment')).toHaveValue('28,200,000');
   await expect(page.locator('.payment-card.loan .fee-breakdown')).toContainText('4,500,000');
-  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120202')).currentQuoteImageData());
+  const data=await page.evaluate(async()=> (await import('/js/pages/quote.js?v=2026120203')).currentQuoteImageData());
   expect(data.paymentTotal).toContain('37,025,000');
   expect(data.paymentRows.some(row=>row.note===note && row.value.includes('1,000,000'))).toBe(true);
   const downloading=page.waitForEvent('download');

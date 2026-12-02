@@ -36,7 +36,7 @@ Phí biển, TNDS, đường bộ ở FEES của js/pages/quote.js. VF Wild vẫ
 
 ## Trả góp và PNG
 
-Chương trình bảo hiểm 2026.11 áp dụng theo ngày xuất hóa đơn từ 17/11 đến hết 31/12/2026. Biển trắng chọn nhận 2 năm bảo hiểm (phí vật chất được tặng là 0đ) hoặc quy đổi. Biển vàng chỉ được quy đổi. Phạm vi phiên bản đọc từ bảng quy đổi trong dữ liệu. Khoản quy đổi trừ vào giá xe sau ưu đãi dòng xe và khách hàng, trước giảm thêm thủ công. Giá sau quy đổi là cơ sở tính phí bảo hiểm, tỷ lệ trả trước và dư nợ. PNG dùng cùng dòng giảm trên giá xe. VF 8 chỉ áp dụng cho Eco/Plus của mẫu cũ.
+Chương trình bảo hiểm 2026.11 áp dụng theo ngày xuất hóa đơn từ 17/11 đến hết 31/12/2026. Biển trắng chọn nhận 2 năm bảo hiểm (phí vật chất được tặng là 0đ) hoặc quy đổi. Biển vàng chỉ được quy đổi. Phạm vi phiên bản đọc từ bảng quy đổi trong dữ liệu. Theo yêu cầu người dùng, báo giá trừ khoản quy đổi trên tổng trả thẳng hoặc số tiền thanh toán ban đầu khi trả góp, trước khoản giảm riêng trên tổng. Khoản quy đổi không làm thay đổi giá xe, phí bảo hiểm, tiền trả trước trên giá xe hoặc dư nợ vay. Tổng thanh toán tối thiểu là 0đ. Ảnh PNG ghi khoản quy đổi ở phần tổng thanh toán. VF 8 chỉ áp dụng cho Eco/Plus của mẫu cũ.
 
 Giao diện 01/12/2026 dùng mẫu giấy navy–vàng, ảnh dòng xe, ba thẻ tổng quan và các nhóm giá xe/lăn bánh/tổng thanh toán; trả góp bổ sung vốn đối ứng và dư nợ theo phương thức đang chọn. Không lấy số tiền, phí, chính sách quà tặng hoặc ngân hàng từ ảnh mẫu. Ảnh xe là ảnh minh họa của dòng xe, không cam kết đúng màu đã chọn. PNG dựng theo cùng dữ liệu kết quả và tải ảnh xe nội bộ, có dự phòng khi ảnh không tải được.
 

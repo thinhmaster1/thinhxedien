@@ -13,8 +13,9 @@
       {"modelLabel":"VF MPV 7 và Limo Green","amount":15000000,"models":{"mpv-7":[],"limo-green":[]}}
     ],
     "conditions": [
-      "Biển trắng được chọn nhận bảo hiểm hoặc quy đổi tiền giảm vào giá xe.",
-      "Biển vàng chỉ được quy đổi tiền giảm vào giá xe.",
+      "Biển trắng được chọn nhận bảo hiểm hoặc quy đổi thành tiền.",
+      "Biển vàng chỉ được quy đổi thành tiền.",
+      "Trên báo giá, tiền quy đổi trừ vào tổng trả thẳng hoặc số tiền thanh toán ban đầu khi trả góp. Dư nợ vay giữ nguyên.",
       "Nếu khách đã được cấp giấy chứng nhận bảo hiểm, đại lý được hủy tag quà tặng trong vòng 7 ngày kể từ ngày cấp.",
       "Nếu hủy sau 7 ngày, đại lý chịu phí sử dụng tính từ ngày cấp đến ngày thông báo hủy."
     ]

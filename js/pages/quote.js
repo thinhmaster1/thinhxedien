@@ -198,7 +198,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
   const modelPromotionsRoot = document.querySelector("#model-promotions");
   const insuranceProgram = promotions.insuranceGift;
   const invoiceToday = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  modelPromotionsRoot.insertAdjacentHTML('afterend', `<div id="insurance-gift-field" hidden><label><span>Ngày xuất hóa đơn dự kiến</span><input id="insurance-invoice-date" type="date" value="${esc(invoiceToday)}"></label><label><span>Bảo hiểm vật chất · Ưu đãi 2 năm</span><select id="insurance-gift"><option value="">Không áp dụng</option><option value="gift">Nhận 2 năm bảo hiểm vật chất</option><option value="conversion">Quy đổi giảm vào giá xe</option></select></label><p class="promotion-help" id="insurance-gift-help" role="status"></p></div>`);
+  modelPromotionsRoot.insertAdjacentHTML('afterend', `<div id="insurance-gift-field" hidden><label><span>Ngày xuất hóa đơn dự kiến</span><input id="insurance-invoice-date" type="date" value="${esc(invoiceToday)}"></label><label><span>Bảo hiểm vật chất · Ưu đãi 2 năm</span><select id="insurance-gift"><option value="">Không áp dụng</option><option value="gift">Nhận 2 năm bảo hiểm vật chất</option><option value="conversion">Quy đổi giảm trên tổng thanh toán</option></select></label><p class="promotion-help" id="insurance-gift-help" role="status"></p></div>`);
   const insuranceField = document.querySelector('#insurance-gift-field');
   const insuranceSelect = document.querySelector('#insurance-gift');
   const invoiceDateInput = document.querySelector('#insurance-invoice-date');
@@ -277,7 +277,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     const giftOption = insuranceSelect.querySelector('[value="gift"]');
     giftOption.hidden = giftOption.disabled = !canReceiveGift;
     if (!canApply || (!canReceiveGift && insuranceSelect.value === 'gift')) insuranceSelect.value = '';
-    if (conversion) insuranceSelect.querySelector('[value="conversion"]').textContent = `Quy đổi giảm ${money(conversion)} vào giá xe`;
+    if (conversion) insuranceSelect.querySelector('[value="conversion"]').textContent = `Quy đổi giảm ${money(conversion)} trên tổng thanh toán`;
     const plateHelp = plate === 'yellow' ? 'Biển vàng chỉ được quy đổi.' : 'Biển trắng được chọn nhận bảo hiểm hoặc quy đổi.';
     insuranceHelp.textContent = `${insuranceProgram.period}. ${inPeriod ? plateHelp : 'Chọn ngày xuất hóa đơn trong thời hạn để áp dụng.'}`;
     const insuranceGift = canReceiveGift && insuranceSelect.value === 'gift';
@@ -297,9 +297,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     const requestedCustomerDiscount = ["percent","programPercent"].includes(customerPromotion?.type) ? percentagePromotionDiscount(customerBase,customerRate) : customerPromotion?.type === "fixed" ? customerPromotion.value : 0;
     const customerDiscount = Math.min(requestedCustomerDiscount,Math.max(0,promotionBase - modelDiscount));
     const customerPromotionNote = customerPromotion?.type === "programPercent" ? `${customerPromotion.label} · ${formatPercentage(customerRate * 100)}% MSRP` : customerPromotion?.label;
-    const priceBeforeConversion = Math.max(0,promotionBase - modelDiscount - customerDiscount);
-    const appliedConversion = Math.min(requestedConversion,priceBeforeConversion);
-    const policyPrice = priceBeforeConversion - appliedConversion;
+    const policyPrice = Math.max(0,promotionBase - modelDiscount - customerDiscount);
     const configuredDiscountLimit = manualDiscountLimit(car.slug);
     const manualDiscountMaximum = policyPrice;
     discountLimitNote.textContent = configuredDiscountLimit == null
@@ -310,7 +308,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     discountInput.setCustomValidity(manualDiscountValidation.error);
     discountInput.setAttribute("aria-invalid",String(Boolean(manualDiscountValidation.error)));
     discountNote.textContent = manualDiscountValidation.error;
-    const discount = modelDiscount + customerDiscount + appliedConversion + manualDiscount;
+    const discount = modelDiscount + customerDiscount + manualDiscount;
     const vehicleValue = Math.max(0,promotionBase - discount);
     const registrationType = form.elements.registration.value;
     const registrationService = Math.max(0,Number(form.elements.registrationService.value) || 0);
@@ -336,15 +334,19 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
       formatMoneyInput(downPaymentInput);
     }
     const loanBeforeTotalDiscount = downPayment + loanRollingCosts;
-    const cashAdjustment=applyTotalDiscount(totalDiscountInput.value,cashBeforeTotalDiscount);
-    const loanAdjustment=applyTotalDiscount(totalDiscountInput.value,loanBeforeTotalDiscount);
+    const cashConversion = Math.min(requestedConversion,cashBeforeTotalDiscount);
+    const loanConversion = Math.min(requestedConversion,loanBeforeTotalDiscount);
+    const cashAfterConversion = cashBeforeTotalDiscount - cashConversion;
+    const loanAfterConversion = loanBeforeTotalDiscount - loanConversion;
+    const cashAdjustment=applyTotalDiscount(totalDiscountInput.value,cashAfterConversion);
+    const loanAdjustment=applyTotalDiscount(totalDiscountInput.value,loanAfterConversion);
     const cashTotal=cashAdjustment.total;
     const loanTotal=loanAdjustment.total;
     const activeAdjustment=paymentMode==='cash' ? cashAdjustment : loanAdjustment;
     totalDiscountInput.setCustomValidity(activeAdjustment.error);
     totalDiscountInput.setAttribute('aria-invalid',String(Boolean(activeAdjustment.error)));
     document.querySelector('#total-discount-error').textContent=activeAdjustment.error;
-    const conversionRow = requestedConversion ? feeRow('Quy đổi 2 năm bảo hiểm vật chất',-appliedConversion,appliedConversion<requestedConversion ? `Ưu đãi ${money(requestedConversion)}, tối đa bằng giá xe còn lại.` : 'Giảm vào giá xe · Chương trình 2026.11') : '';
+    const conversionRow = amount => requestedConversion ? feeRow('Quy đổi 2 năm bảo hiểm vật chất',-amount,amount<requestedConversion ? `Ưu đãi ${money(requestedConversion)}, tối đa bằng số tiền phải trả.` : 'Giảm trên tổng thanh toán · Chương trình 2026.11') : '';
     const totalDiscountRows=(adjustment,before)=>adjustment.value
       ? `${feeSubtotal('Tổng trước giảm',before)}${feeRow('Giảm trên tổng thanh toán',-adjustment.value,totalNoteSelect.value)}`
       : totalNoteSelect.selectedIndex>0 ? `<div class="quote-note-row"><span>Ghi chú<small>${esc(totalNoteSelect.value)}</small></span></div>` : '';
@@ -367,9 +369,8 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
       <article class="payment-card loan" data-payment-panel="loan" ${paymentMode === "loan" ? "" : "hidden"}><span>THANH TOÁN VAY</span><h3>${money(loanTotal)}</h3><p>Trả trước cộng tổng chi phí lăn bánh, đã gồm bảo hiểm vật chất.</p><div class="fee-breakdown">${feeRow("Số tiền trả trước",downPayment,`${downPaymentPercentageText}% giá trị xe`)}${feeDivider("Chi phí lăn bánh")}${feeRow("Đăng ký biển",registration,registrationType === "city" ? "Thành phố" : "Tỉnh")}${feeRow("Phí dịch vụ đăng ký xe",registrationService)}${feeRow("Lệ phí đăng kiểm",FEES.inspection)}${feeRow("Bảo trì đường bộ",road,plate === "white" ? "Biển trắng" : "Biển vàng")}${feeRow("Bảo hiểm TNDS",liability,liabilityNote)}${feeRow(insuranceGift ? physicalLabel : "Bảo hiểm vật chất bắt buộc",physical,physicalNote)}${feeSubtotal("Tổng chi phí lăn bánh",loanRollingCosts)}</div><div class="loan-note"><span>Dư nợ dự kiến ${loanPercentageText}%</span><b>${money(remainingLoan)}</b><small>${remainingLoan ? "Chưa bao gồm lãi vay ngân hàng." : "Bạn đã nhập số tiền trả trước bằng toàn bộ giá trị xe."}</small>${remainingLoan ? `<a href="loan.html?amount=${Math.ceil(remainingLoan)}">Tính lãi và lịch trả góp <span>›</span></a>` : '<span class="loan-paid-off">Không còn dư nợ để tính lãi</span>'}</div></article></div>
       <p class="quote-disclaimer">Báo giá mang tính tham khảo theo dữ liệu hiện có. Chi phí thực tế có thể thay đổi theo thời điểm, địa phương, ngân hàng và chính sách bán hàng.${car.registrationNote ? ` ${esc(car.registrationNote)}` : ""}</p>`;
     document.querySelector("#download-quote-image").addEventListener("click", () => downloadQuoteImage(car,paymentMode));
-    document.querySelector('.vehicle-cost .subtotal').insertAdjacentHTML('beforebegin',conversionRow);
-    document.querySelector('.payment-card.cash .fee-breakdown').insertAdjacentHTML('beforeend',totalDiscountRows(cashAdjustment,cashBeforeTotalDiscount));
-    document.querySelector('.payment-card.loan .fee-breakdown').insertAdjacentHTML('beforeend',totalDiscountRows(loanAdjustment,loanBeforeTotalDiscount));
+    document.querySelector('.payment-card.cash .fee-breakdown').insertAdjacentHTML('beforeend',conversionRow(cashConversion)+totalDiscountRows(cashAdjustment,cashAfterConversion));
+    document.querySelector('.payment-card.loan .fee-breakdown').insertAdjacentHTML('beforeend',conversionRow(loanConversion)+totalDiscountRows(loanAdjustment,loanAfterConversion));
     document.querySelector('#download-quote-image').disabled=Boolean(activeAdjustment.error);
     if (pendingColorPrice) {
       document.querySelector(".quote-disclaimer").append(` Báo giá tạm tính CHƯA BAO GỒM phụ phí màu ${color}; giá xe, ưu đãi, bảo hiểm và khoản vay sẽ được tính lại khi có phụ phí chính thức.`);
@@ -385,7 +386,7 @@ Promise.all([loadCars(),loadPromotions(),loadBankLoans()]).then(([cars,promotion
     const floatingAnnualRate=quotedFloating.value.trim() && !offer?.fullTerm ? Number(quotedFloating.value) : null;
     document.querySelector('#quote-results').quoteLoanPreview=paymentMode==='loan' ? showQuoteLoanPreview({
       bankName:bank?.name || 'Tự nhập',description:offer ? offerDescription(offer) : `Lãi tự nhập ${annualRate ?? 'chưa có'}%/năm · cố định ${fixedMonths} tháng`,
-      principal:remainingLoan,downPayment,initialPayment:loanTotal,rollingCosts:loanRollingCosts,reduction:loanAdjustment.value,loanPercentage,
+      principal:remainingLoan,downPayment,initialPayment:loanTotal,rollingCosts:loanRollingCosts,reduction:loanConversion+loanAdjustment.value,loanPercentage,
       annualRate,fixedMonths,floatingAnnualRate,serviceAnnualRate:offer?.serviceAnnualRate || 0,fullTerm:Boolean(offer?.fullTerm),selectedYears:selectedLoanYears,
       onYears:years=>{selectedLoanYears=years;calculate();document.querySelector(`[data-quote-years="${years}"]`).focus({preventScroll:true});},
       onChangeBank:()=>{bankSelect.scrollIntoView({behavior:'smooth',block:'center'});bankSelect.focus({preventScroll:true});}
