@@ -38,6 +38,10 @@ Dữ liệu kỹ thuật nền được rà soát ngày 19/09/2026; VF Wild đư
 
 ## Cập nhật bán hàng do người dùng xác nhận
 
+### Bản tin tháng 12/2026
+
+- 03/12/2026: Cập nhật mốc bản tin trên trang chủ, trang ưu đãi và nhãn kỳ tham khảo trên bảng giá. Dùng giá, thông số và thời hạn theo nguồn hiện có.
+
 ### Rà soát nội dung 06/10/2026
 
 - Bỏ tiêu đề bản tin tháng 9 trên trang chủ/chính sách; ngày rà soát không thay ngày ban hành chính sách hoặc ngày xác minh giá.
